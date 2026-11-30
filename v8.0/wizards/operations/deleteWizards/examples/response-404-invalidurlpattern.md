@@ -1,4 +1,4 @@
-Invalid URL pattern.
+404 error for invalid URL pattern on wizard delete
 
 ```json
 {

@@ -1,4 +1,4 @@
-Conditional rule query_id does not exist.
+Conditional rule query ID does not exist
 
 ```json
 {

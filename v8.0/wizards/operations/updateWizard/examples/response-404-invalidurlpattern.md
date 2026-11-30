@@ -1,4 +1,4 @@
-Invalid URL pattern.
+404 error for an invalid URL pattern
 
 ```json
 {

@@ -1,4 +1,4 @@
-Wrapped mandatory field missing — e.g., module not provided
+Wrapped MANDATORY_NOT_FOUND error when a required nested wizard field is missing
 
 ```json
 {

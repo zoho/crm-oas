@@ -1,4 +1,4 @@
-OAuth token lacks ZohoCRM.settings.wizards.UPDATE scope.
+401 error for a missing or invalid scope
 
 ```json
 {

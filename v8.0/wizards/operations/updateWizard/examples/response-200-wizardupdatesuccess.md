@@ -1,4 +1,4 @@
-Successful wizard update example.
+Successful wizard update response
 
 ```json
 {

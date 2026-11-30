@@ -1,4 +1,4 @@
-OAuth token is invalid or expired.
+401 error for an invalid or expired OAuth token
 
 ```json
 {

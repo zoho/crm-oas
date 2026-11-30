@@ -1,4 +1,4 @@
-Invalid numeric layout id.
+Layout ID is not a valid numeric identifier
 
 ```json
 {

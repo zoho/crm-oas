@@ -1,4 +1,4 @@
-Invalid profile id in button profiles.
+Invalid profile ID in button profiles.
 
 ```json
 {

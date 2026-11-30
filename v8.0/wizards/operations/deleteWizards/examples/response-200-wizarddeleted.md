@@ -1,4 +1,4 @@
-Wizard deleted successfully.
+Successful deletion of a wizard
 
 ```json
 {

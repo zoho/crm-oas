@@ -1,4 +1,4 @@
-Invalid wizard ID supplied for delete.
+400 error for an invalid wizard ID
 
 ```json
 {

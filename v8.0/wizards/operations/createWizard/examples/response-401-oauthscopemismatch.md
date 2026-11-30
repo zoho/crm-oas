@@ -1,4 +1,4 @@
-OAuth token lacks ZohoCRM.settings.wizards.CREATE scope.
+OAUTH_SCOPE_MISMATCH error when the access token lacks the required scope
 
 ```json
 {

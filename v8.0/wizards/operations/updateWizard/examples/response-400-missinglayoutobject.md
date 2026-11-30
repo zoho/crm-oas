@@ -1,4 +1,4 @@
-Mandatory layout object is missing.
+400 error when a container is missing the required layout object
 
 ```json
 {

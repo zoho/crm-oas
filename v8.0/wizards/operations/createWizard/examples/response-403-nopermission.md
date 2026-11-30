@@ -1,4 +1,4 @@
-User lacks permission to create wizards.
+NO_PERMISSION error when the user's profile lacks wizard creation access
 
 ```json
 {

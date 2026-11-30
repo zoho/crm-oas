@@ -1,4 +1,4 @@
-Invalid field id in a segment element.
+Invalid field ID in a segment element
 
 ```json
 {
