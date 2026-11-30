@@ -1,4 +1,4 @@
-Top-level duplicate data error — e.g., wizard name already exists
+400 error when duplicate wizard name is at the top level of the request
 
 ```json
 {

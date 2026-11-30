@@ -1,4 +1,4 @@
-Summary configured on non-save button.
+400 error when a summary is configured on a non-save button
 
 ```json
 {

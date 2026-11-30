@@ -1,4 +1,4 @@
-Wrapped invalid data error — e.g., boolean field received a string
+Wrapped INVALID_DATA error for a nested wizard field with a type mismatch
 
 ```json
 {

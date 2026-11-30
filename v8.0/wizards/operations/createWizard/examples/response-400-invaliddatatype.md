@@ -1,4 +1,4 @@
-Data type mismatch in the request body.
+400 error when data type mismatches in a wizard field
 
 ```json
 {

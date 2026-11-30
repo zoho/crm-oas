@@ -1,4 +1,4 @@
-Example of invalid URL usage.
+INVALID_URL_PATTERN error when the request URL is not recognized
 
 ```json
 {

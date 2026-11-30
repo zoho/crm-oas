@@ -1,4 +1,4 @@
-Existing actions reused for new rules.
+Action reuse not allowed across conditional rules
 
 ```json
 {

@@ -1,4 +1,4 @@
-Duplicate wizard name in the request.
+400 error due to duplicate wizard name for the same module
 
 ```json
 {

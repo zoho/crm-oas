@@ -1,4 +1,4 @@
-A mandatory field is missing.
+400 error occurs when required top-level field missing from wizard creation request
 
 ```json
 {

@@ -1,4 +1,4 @@
-Invalid module API name.
+Invalid module API name
 
 ```json
 {

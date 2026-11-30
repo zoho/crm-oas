@@ -1,4 +1,4 @@
-OAuth token lacks ZohoCRM.settings.wizards.DELETE scope.
+401 error when the OAuth token lacks the required DELETE scope
 
 ```json
 {

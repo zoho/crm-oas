@@ -1,6 +1,6 @@
 ### `application/json` — UpdateWizardExample
 
-Minimal valid PATCH request example to update a wizard configuration.
+Update a wizard configuration with containers, screens, and conditional rules
 
 ```json
 {

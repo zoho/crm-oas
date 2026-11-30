@@ -1,6 +1,6 @@
 ### `application/json` — ValidWizardCreation
 
-Valid request creating a wizard with 3 screens
+Create a wizard with three screens, segments, and buttons
 
 ```json
 {

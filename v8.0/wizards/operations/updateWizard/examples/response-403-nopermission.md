@@ -1,4 +1,4 @@
-User lacks permission to update wizards.
+NO_PERMISSION error when the user's profile lacks wizard update permission
 
 ```json
 {

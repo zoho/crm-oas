@@ -1,4 +1,4 @@
-Top-level dependent field missing error
+400 error occurs when top-level dependent field missing from wizard creation request
 
 ```json
 {

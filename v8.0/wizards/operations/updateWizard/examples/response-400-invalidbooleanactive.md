@@ -1,4 +1,4 @@
-Invalid boolean value for active.
+Invalid Boolean value for the active field
 
 ```json
 {

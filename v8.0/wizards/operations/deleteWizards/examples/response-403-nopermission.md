@@ -1,4 +1,4 @@
-User lacks permission to delete wizards.
+NO_PERMISSION error when user's profile lacks wizard delete permission
 
 ```json
 {

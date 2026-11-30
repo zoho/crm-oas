@@ -1,4 +1,4 @@
-Wrapped dependent field missing — e.g., conditional rules depend on screens
+Wrapped DEPENDENT_FIELD_MISSING error for a nested wizard field
 
 ```json
 {
