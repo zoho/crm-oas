@@ -16,8 +16,7 @@ load_dotenv()
 
 # Configure logging
 logging.basicConfig(
-    filename='access_token.log',
-    level=logging.DEBUG,
+    level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
 
@@ -32,11 +31,10 @@ def get_zoho_crm_access_token():
     }
     url = "https://accounts.zoho.com/oauth/v2/token"
     response = requests.post(url, data=payload)
-    logging.debug("Response body: %s", response.text)
-    
     response.raise_for_status()
 
-    print("Zoho Access Token:", response.json().get("access_token"))
+    # Return the token to the caller; never log or print it.
+    return response.json().get("access_token")
 
 def create_refresh_token():
     # Create a refresh token
@@ -49,16 +47,15 @@ def create_refresh_token():
     }
     url = "https://accounts.zoho.com/oauth/v2/token"
     response = requests.post(url, data=payload)
-    logging.debug("Create refresh token response: %s", response.text)
     response.raise_for_status()
     return response.json()
 
 def fetch_record(api_instance, module_api_name, record_id):
     try:
         response = api_instance.get_record(module_api_name, record_id)
-        print("API response:", response)
+        print("get_record call succeeded")
     except ApiException as e:
-        print("Exception when calling DefaultApi->get_record: %s" % e)
+        print("Exception when calling DefaultApi->get_record: status=%s reason=%s" % (e.status, e.reason))
 
 def create_new_record(api_instance, module_api_name):
     body = swagger_client.BodyWrapper(
@@ -70,9 +67,9 @@ def create_new_record(api_instance, module_api_name):
     )
     try:
         response = api_instance.create_records(body, module_api_name)
-        print("Record created:", response)
+        print("create_records call succeeded")
     except ApiException as e:
-        print("Exception when calling DefaultApi->create_records: %s" % e)
+        print("Exception when calling DefaultApi->create_records: status=%s reason=%s" % (e.status, e.reason))
 
 def main():
     
