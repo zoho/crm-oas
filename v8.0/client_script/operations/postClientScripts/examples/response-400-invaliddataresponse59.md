@@ -1,0 +1,18 @@
+INVALID_DATA error where the id field value fails regex validation
+
+```json
+{
+  "client_scripts": [
+    {
+      "code": "INVALID_DATA",
+      "message": "Invalid data",
+      "details": {
+        "api_name": "id",
+        "regex": "^[1-9][0-9]*$",
+        "json_path": "$.client_scripts[*].event_info.resource.id"
+      },
+      "status": "error"
+    }
+  ]
+}
+```

@@ -1,0 +1,27 @@
+# Client Script
+
+- [OpenAPI specification](client_script.yaml)
+- [Get Client Script](operations/getClientScripts/operation.md)
+  - To retrieve the list of client scripts configured for a specific page in your Zoho CRM organization. A page represents a particular UI context in CRM, such as a module detail page, create page, edit page, or canvas page, where client scripts are executed. Using the provided page identifier, this operation returns all client scripts associated with that page, along with their configuration details such as script name, module, event information, and other metadata.
+  - [Examples](operations/getClientScripts/examples/)
+- [Create a Client Script](operations/postClientScripts/operation.md)
+  - To create a new client script in your Zoho CRM organization. Client Scripts enable developers to execute custom JavaScript logic within CRM modules to extend UI behavior, automate validations, and control field interactions during user actions such as page load, field change, or form submission.
+  - [Examples](operations/postClientScripts/examples/)
+- [Get a Client Script by ID](operations/getClientScript/operation.md)
+  - To retrieve the details of a client script configured for a specific ID in your Zoho CRM organization. A page represents a particular UI context in Zoho CRM, such as a module detail page, create page, edit page, or canvas page, where client scripts are executed.
+  - [Examples](operations/getClientScript/examples/)
+- [Update a Client Script](operations/putClientScripts/operation.md)
+  - To update the configuration of an existing client script in your Zoho CRM organization, including properties such as the script name, source code, and status.
+  - [Examples](operations/putClientScripts/examples/)
+- [Delete a Client Script](operations/deleteClientScripts/operation.md)
+  - To delete an existing client script from your Zoho CRM organization. Once deleted, the script no longer executes in the associated CRM page or module.
+  - [Examples](operations/deleteClientScripts/examples/)
+- [Get Client Script Pages](operations/getClientScriptPages/operation.md)
+  - To retrieve the list of Zoho CRM pages that support client scripts, including details such as the unique page ID, page type, associated module, and page name.
+  - [Examples](operations/getClientScriptPages/examples/)
+- [Get a Client Script Page by ID](operations/getClientScriptPage/operation.md)
+  - To retrieve the details of a specific client script page in your Zoho CRM organization using its unique page ID. A client script page represents a CRM UI context where client scripts can be configured and executed, such as module create pages, edit pages, detail pages, or other supported interfaces. The response includes the page metadata such as the page name, definition, and module details.
+  - [Examples](operations/getClientScriptPage/examples/)
+- [Download Client Script Code](operations/getClientScriptCode/operation.md)
+  - To download the source code of a client script in your Zoho CRM organization using its client script ID.
+  - [Examples](operations/getClientScriptCode/examples/)
