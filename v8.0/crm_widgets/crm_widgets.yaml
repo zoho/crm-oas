@@ -1,0 +1,4065 @@
+openapi: 3.1.0
+info:
+  title: Widgets
+  description: >-
+    Widgets are configurable UI components that developers and administrators
+    can embed across various surfaces within the Zoho CRM interface, such as web
+    tabs, detail pages, and other designated placements. This API enables
+    developers to retrieve, create, update, delete, and download widgets
+    configured in the CRM organization.
+  version: '8'
+servers:
+  - url: https://zohoapis.{dc}/crm/{version}
+    description: API Server for /crm
+    variables:
+      dc:
+        description: API Server URL TLD
+        default: com
+        enum:
+          - com
+          - eu
+          - in
+          - cn
+          - au
+          - ca
+          - jp
+      version:
+        description: API Version
+        default: v8
+paths:
+  /settings/widgets:
+    get:
+      summary: Get Widgets
+      description: >-
+        To retrieve the list of widgets configured in your Zoho CRM
+        organization, including metadata and configuration details for each
+        widget.
+      operationId: getWidgets
+      x-zs-llm-description: >-
+        Lists configured widgets in the CRM account. Use source, type, and state
+        filters to narrow the result set before create, update, or delete
+        actions. The response contains widget metadata such as api_name, hosting
+        configuration, state, and mobile compatibility.
+      x-zs-llm-examples:
+        - Success200
+      parameters:
+        - $ref: '#/components/parameters/ParamQuerySource'
+        - $ref: '#/components/parameters/ParamQueryType'
+        - $ref: '#/components/parameters/ParamQueryState'
+      responses:
+        '200':
+          description: >-
+            Returns a list of widgets matching the query criteria, including
+            full configuration details for each widget.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetListResponse'
+              examples:
+                Success200:
+                  summary: Successful retrieval of widget summaries
+                  value:
+                    widgets:
+                      - created_time: '2025-09-03T12:53:58+05:30'
+                        associated: true
+                        hosting:
+                          url: https://example.com
+                          index: /index.html
+                          type: external
+                          file_name: null
+                        description: Example Content
+                        source: crm
+                        type: webtab
+                        created_by:
+                          name: Vasunthra T
+                          id: '4486479000000624001'
+                        state: active
+                        modified_time: '2026-01-23T11:21:16+05:30'
+                        api_name: web2
+                        name: web2
+                        modified_by:
+                          name: Vasunthra T
+                          id: '4486479000000624001'
+                        mobile_compatible: true
+                        id: '4486479000000627509'
+                  description: >-
+                    Shows a successful response containing a list of widget
+                    summaries, each including fields such as created_time,
+                    associated status, hosting URL, name, modified_by reference,
+                    mobile_compatible flag, state, and id.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+        '204':
+          description: >-
+            Indicates that the request was successful but no widgets matched the
+            query criteria.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+        '400':
+          description: >-
+            The value given for the parameter is invalid. Resolution: The type
+            query parameter must be set to a supported widget type value.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidWidgetTypeQueryError'
+                x-zs-$id: GetwidgetsError400
+              examples:
+                InvalidDataResponse1:
+                  summary: INVALID_DATA error for an unsupported type parameter value
+                  value:
+                    code: INVALID_DATA
+                    details:
+                      param_name: type
+                    message: the value given for the parameter is invalid
+                    status: error
+                  description: >-
+                    Shows a 400 error response returned when an invalid value is
+                    supplied for the type query parameter, including the
+                    INVALID_DATA error code, the parameter name in the details
+                    object, and the error message.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+      security:
+        - OAuth2:
+            - ZohoCRM.settings.widgets.READ
+    post:
+      summary: Create a Widget
+      description: >-
+        To create a new widget configuration in your Zoho CRM organization. The
+        widget can be registered under a specific source, hosting mode, and
+        widget type.
+      operationId: postWidgets
+      x-zs-llm-description: >-
+        Creates a new widget package in CRM using multipart/form-data. Send a
+        metadata JSON object with one widget entry, attach the zip file when
+        required, and validate required dependency fields such as type,
+        api_name, and hosting.type before submission.
+      x-zs-llm-examples:
+        - SamplePostRequest
+      requestBody:
+        description: >-
+          The request body must contain a multipart/form-data payload with the
+          widget ZIP file and its metadata. The payload includes the binary file
+          content in the `code` field and a `metadata` object containing the
+          widget configuration.
+        content:
+          multipart/form-data:
+            schema:
+              description: >-
+                Represents the multipart form data required to upload a widget
+                ZIP file, including the binary file content and the widget
+                metadata.
+              type: object
+              properties:
+                code:
+                  type: string
+                  format: binary
+                  description: >-
+                    Specify the binary content of the widget ZIP file to be
+                    uploaded.
+                metadata:
+                  $ref: '#/components/schemas/WidgetBatchPayload'
+                  description: >-
+                    Specify the JSON string containing the metadata of the
+                    widget package being uploaded. This should include details
+                    such as widget name, type, hosting information, and other
+                    relevant configuration parameters.
+              additionalProperties: false
+            examples:
+              SamplePostRequest:
+                summary: Create a widget with external hosting and webtab type
+                value:
+                  metadata:
+                    widgets:
+                      - name: External Testing Widget
+                        api_name: External_Testing_Widget
+                        type: webtab
+                        mobile_compatible: false
+                        description: A sample external widget for testing purposes
+                        hosting:
+                          type: external
+                          url: null
+                          index: /index.html
+                          file_name: null
+                description: >-
+                  Shows a widget creation request using multipart form data,
+                  with an externally hosted widget named 'External Testing
+                  Widget' of type webtab and its associated metadata
+                  configuration.
+      responses:
+        '201':
+          description: >-
+            Returns a 201 Created response containing the result for each
+            submitted widget, including the widget ID, API name, status code,
+            and message.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetSubmissionResponse'
+              examples:
+                Success201:
+                  summary: Successful widget creation with assigned ID and API name
+                  value:
+                    widgets:
+                      - code: SUCCESS
+                        details:
+                          api_name: External_Testing_Widget
+                          id: '4486479000001396045'
+                        message: widget created successfully
+                        status: success
+                  description: >-
+                    Shows a 201 Created response confirming that the widget was
+                    registered successfully, with the assigned widget ID and API
+                    name returned in the widgets array.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+        '400':
+          description: >-
+            The widget creation request failed validation. Resolution: The
+            request body must include all required fields with valid values,
+            including a supported widget type and the required metadata
+            parameters.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    additionalProperties: false
+                    description: >-
+                      Represents the wrapped error response containing a widgets
+                      array, where each element describes the validation failure
+                      for the corresponding widget in the request.
+                    properties:
+                      widgets:
+                        type: array
+                        description: >-
+                          Represents the array of error objects returned for
+                          each widget in the request that failed validation.
+                        items:
+                          oneOf:
+                            - $ref: >-
+                                #/components/schemas/InvalidWidgetTypeRequestError
+                            - $ref: '#/components/schemas/WidgetPackageMissingError'
+                            - $ref: '#/components/schemas/DuplicateWidgetApiNameError'
+                            - $ref: '#/components/schemas/HostingUrlMissingError'
+                            - $ref: '#/components/schemas/WidgetLimitExceededError'
+                            - $ref: >-
+                                #/components/schemas/MobileCompatibilityMismatchError
+                            - $ref: >-
+                                #/components/schemas/WidgetProcessingServiceError
+                            - $ref: '#/components/schemas/HostingIndexMissingError'
+                            - $ref: >-
+                                #/components/schemas/WidgetFeatureNotEnabledError
+                          description: >-
+                            Represents an error object for a single widget in
+                            the request, containing the error code, message,
+                            status, and validation details specific to the field
+                            that caused the failure.
+                        maxItems: 25
+                    required:
+                      - widgets
+                    x-zs-$id: PostwidgetsError400Wrapper
+                  - $ref: '#/components/schemas/InvalidMetadataBodyError'
+                  - $ref: '#/components/schemas/WidgetsFieldTypeError'
+                  - $ref: '#/components/schemas/RequiredParameterMissingError'
+                  - $ref: '#/components/schemas/FeatureNotAvailableError'
+                  - $ref: '#/components/schemas/ExpectedParamMissingError'
+                x-zs-$id: PostwidgetsError400
+                description: >-
+                  Represents the 400 Bad Request response body returned when the
+                  widget creation request fails validation. Contains one of the
+                  supported error response structures, either a wrapper object
+                  with a widgets array holding per-widget validation errors, or
+                  a root-level error object describing a request-wide failure
+                  such as an invalid metadata body, incorrect widgets field
+                  type, missing required parameter, unavailable feature, or
+                  missing expected parameter.
+              examples:
+                InvalidDataResponse1:
+                  summary: INVALID_DATA error when the type field value is invalid
+                  value:
+                    widgets:
+                      - code: INVALID_DATA
+                        details:
+                          api_name: type
+                          json_path: $.widgets[0].type
+                          supported_values:
+                            - related_list
+                            - webtab
+                            - sales_signals
+                            - home_page_dashboard
+                            - custom_button
+                            - setup_page
+                            - wizard
+                            - blueprint
+                            - record_list
+                            - record_detail
+                        message: the given value is invalid
+                        status: error
+                  description: >-
+                    Shows an INVALID_DATA error response returned when the value
+                    supplied for the type field is invalid, with the error
+                    scoped to the type field at $.widgets[0].type.
+                DuplicateDataResponse1:
+                  summary: DUPLICATE_DATA error when the widget API name already exists
+                  value:
+                    widgets:
+                      - code: DUPLICATE_DATA
+                        details:
+                          api_name: api_name
+                          json_path: $.widgets[0].api_name
+                        message: api name already exists
+                        status: error
+                  description: >-
+                    Shows a 400 error response where the widget creation request
+                    fails because the provided api_name already exists,
+                    returning a DUPLICATE_DATA code with the conflicting field
+                    path in the response details.
+                DependentFileMissingResponse1:
+                  summary: DEPENDENT_FILE_MISSING error when dependent code is absent
+                  value:
+                    widgets:
+                      - code: DEPENDENT_FILE_MISSING
+                        details:
+                          dependee:
+                            api_name: hosting.type
+                            json_path: $.widgets[0].hosting.type
+                          param_name: code
+                        message: dependent code is missing
+                        status: error
+                  description: >-
+                    Shows a 400 error response where the widget creation request
+                    fails because a dependent file code is missing, with the
+                    dependee identified as hosting.type in the response details.
+                DependentFieldMissingResponse1:
+                  summary: >-
+                    DEPENDENT_FIELD_MISSING error when the url field is absent
+                    for the selected hosting type
+                  value:
+                    widgets:
+                      - code: DEPENDENT_FIELD_MISSING
+                        details:
+                          dependee:
+                            api_name: type
+                            json_path: $.widgets[0].hosting.type
+                          api_name: url
+                          json_path: $.widgets[0].hosting.url
+                        message: Dependent Field missing
+                        status: error
+                  description: >-
+                    Shows a 400 error response where the url field is missing
+                    because the hosting type field requires it as a dependent
+                    field, returning the DEPENDENT_FIELD_MISSING code with the
+                    dependee api_name set to 'type'.
+                LimitExceededResponse1:
+                  summary: LIMIT_EXCEEDED error when the widget limit of 50 is reached
+                  value:
+                    widgets:
+                      - code: LIMIT_EXCEEDED
+                        details:
+                          api_name: widgets
+                          json_path: $.widgets[0]
+                          limit: 50
+                        message: sorry, you have reached the widget limit of 50
+                        status: error
+                  description: >-
+                    Shows a LIMIT_EXCEEDED error response returned when the
+                    number of widgets in the organization has reached the
+                    maximum limit of 50, with the error scoped to the widgets
+                    field.
+                FeatureNotAvailableResponse1:
+                  summary: >-
+                    FEATURE_NOT_AVAILABLE error when the current edition does
+                    not support widgets
+                  value:
+                    code: FEATURE_NOT_AVAILABLE
+                    details: {}
+                    message: your edition doesn't support this feature
+                    status: error
+                  description: >-
+                    Shows a 400 error response where the widget creation request
+                    fails because the current edition does not support the
+                    widget feature, returning a FEATURE_NOT_AVAILABLE code with
+                    an empty details object.
+                DependentMismatchResponse1:
+                  summary: >-
+                    DEPENDENT_MISMATCH error when the type field value does not
+                    match
+                  value:
+                    widgets:
+                      - code: DEPENDENT_MISMATCH
+                        details:
+                          dependee:
+                            api_name: mobile_compatible
+                            json_path: $.widgets[0].mobile_compatible
+                          api_name: type
+                          json_path: $.widgets[0].type
+                        message: dependent field is not matching
+                        status: error
+                  description: >-
+                    Shows a 400 error response where the widget creation request
+                    fails because the type field does not match its dependent
+                    field mobile_compatible, returning a DEPENDENT_MISMATCH code
+                    with the dependee details in the response.
+                CannotProcessResponse1:
+                  summary: >-
+                    CANNOT_PROCESS error when the request cannot be completed
+                    due to an internal error
+                  value:
+                    widgets:
+                      - code: CANNOT_PROCESS
+                        details: {}
+                        message: internal error
+                        status: error
+                  description: >-
+                    Shows a 400 error response where the widget creation request
+                    could not be processed due to an internal error, returning
+                    the CANNOT_PROCESS code with an empty details object.
+                InvalidDataResponse2:
+                  summary: >-
+                    INVALID_DATA error when the widgets array contains invalid
+                    data
+                  value:
+                    code: INVALID_DATA
+                    details:
+                      maximum_length: 1
+                      api_name: widgets
+                      json_path: $.widgets
+                    message: invalid data
+                    status: error
+                  description: >-
+                    Shows an INVALID_DATA error response returned when the
+                    widgets array in the request body contains invalid data,
+                    such as exceeding the maximum allowed length of one object.
+                DependentFieldMissingResponse2:
+                  summary: DEPENDENT_FIELD_MISSING error when the index field is absent
+                  value:
+                    widgets:
+                      - code: DEPENDENT_FIELD_MISSING
+                        details:
+                          dependee:
+                            api_name: type
+                            json_path: $.widgets[0].hosting.type
+                          api_name: index
+                          json_path: $.widgets[0].hosting.index
+                        message: dependent field index is missing
+                        status: error
+                  description: >-
+                    Shows a 400 error response where the index field is missing
+                    because the widget type field requires it as a dependent
+                    field, returning the DEPENDENT_FIELD_MISSING code with the
+                    dependee api_name set to 'type'.
+                RequiredParamMissingResponse1:
+                  summary: >-
+                    REQUIRED_PARAM_MISSING error when a required parameter is
+                    absent
+                  value:
+                    code: REQUIRED_PARAM_MISSING
+                    details:
+                      param_name: code
+                    message: One of the expected param is missing
+                    status: error
+                  description: >-
+                    Shows a 400 error response where the required parameter code
+                    is absent from the request, returning a
+                    REQUIRED_PARAM_MISSING code and the message "One of the
+                    expected param is missing".
+                FeatureNotEnabledResponse1:
+                  summary: >-
+                    INVALID_DATA error when the widget type feature is not yet
+                    enabled
+                  value:
+                    widgets:
+                      - code: INVALID_DATA
+                        details:
+                          api_name: type
+                          json_path: $.widgets[0].type
+                        message: feature is not enabled yet for the type
+                        status: error
+                  description: >-
+                    Shows an INVALID_DATA error response returned when the
+                    requested widget type has not been enabled, with the error
+                    scoped to the type field at $.widgets[0].type.
+                ExpectedParamMissingResponse1:
+                  summary: >-
+                    EXPECTED_PARAM_MISSING error when the metadata parameter is
+                    absent
+                  value:
+                    code: EXPECTED_PARAM_MISSING
+                    details:
+                      params:
+                        - metadata
+                    message: One of the expected parameter is missing
+                    status: error
+                  description: >-
+                    Shows a 400 error response where the widget creation request
+                    fails because the metadata parameter is absent from the
+                    multipart form-data body, returning an
+                    EXPECTED_PARAM_MISSING code with the missing parameter name
+                    listed in the details.
+                InvalidMetadataBodyResponse1:
+                  summary: INVALID_DATA error when the metadata body is not valid JSON
+                  value:
+                    code: INVALID_DATA
+                    details:
+                      expected_data_type: json
+                    message: invalid body
+                    status: error
+                  description: >-
+                    Shows an INVALID_DATA error response returned when the
+                    metadata body in the multipart request is not valid JSON,
+                    with the expected data type indicated as JSON in the error
+                    details.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+        '403':
+          description: >-
+            Permission denied to access widget settings. Resolution: The CRM
+            administrator must grant the required profile permission to perform
+            actions on widget settings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoPermissionError'
+              examples:
+                NoPermissionResponse1:
+                  summary: >-
+                    NO_PERMISSION error when the user lacks widget access
+                    permission
+                  value:
+                    code: NO_PERMISSION
+                    details:
+                      permissions:
+                        - Crm_Implied_Advanced_Dev_Access
+                    message: no permission to perform an action on this record
+                    status: error
+                  description: >-
+                    Shows a 403 error response returned when the user lacks the
+                    **Crm_Implied_Advanced_Dev_Access** permission, with a
+                    NO_PERMISSION code and the message "no permission to perform
+                    an action on this record".
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+      security:
+        - OAuth2:
+            - ZohoCRM.settings.widgets.CREATE
+    delete:
+      summary: Delete Widgets
+      description: >-
+        To delete one or more widgets from your Zoho CRM organization in a
+        single request.
+      operationId: deleteWidgets
+      x-zs-llm-description: >-
+        Deletes multiple widgets in a single request by passing a
+        comma-separated list of widget IDs in the `ids` query parameter. The
+        response can include per-widget success and error items, so use this
+        when bulk cleanup is required and expect INVALID_DATA when one or more
+        widget IDs are invalid.
+      x-zs-llm-examples:
+        - Success200
+      parameters:
+        - $ref: '#/components/parameters/ParamQueryIds'
+      responses:
+        '200':
+          description: >-
+            Returns the deletion results for all widgets in the request, where
+            every item in the response was processed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetBulkDeleteResponse'
+              examples:
+                Success200:
+                  summary: Successful bulk deletion of all requested widgets
+                  value:
+                    widgets:
+                      - code: SUCCESS
+                        details:
+                          id: '4486479000001387437'
+                        message: widget deleted successfully
+                        status: success
+                      - code: SUCCESS
+                        details:
+                          id: '4486479000001387438'
+                        message: widget deleted successfully
+                        status: success
+                  description: >-
+                    Shows a bulk widget delete response where all requested
+                    widgets were deleted successfully, with each item in the
+                    widgets array returning a SUCCESS code and the affected
+                    widget ID.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+        '207':
+          description: >-
+            Returns a multi-status response. Each item in the widgets array
+            independently indicates success or failure for the corresponding
+            widget in the bulk delete request, where at least one item succeeded
+            and at least one item failed due to an invalid widget identifier.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                description: >-
+                  Represents the multi-status response wrapper for a bulk widget
+                  delete operation, containing an array of per-item results
+                  where each item independently indicates success or failure.
+                properties:
+                  widgets:
+                    type: array
+                    allOf:
+                      - contains:
+                          $ref: '#/components/schemas/WidgetMultiStatusResult'
+                        description: >-
+                          Represents the constraint that the widgets array must
+                          contain at least one successful deletion result in the
+                          multi-status response.
+                        minContains: 1
+                      - contains:
+                          $ref: '#/components/schemas/InvalidWidgetIdMultiStatusError'
+                        description: >-
+                          Represents the constraint that the widgets array must
+                          contain at least one error result in the multi-status
+                          response, indicating that at least one widget
+                          identifier in the bulk delete request was invalid.
+                        minContains: 1
+                    description: >-
+                      Represents the array of per-item deletion results for the
+                      multi-status response, where each item is either a
+                      successful deletion result or an error indicating an
+                      invalid widget identifier.
+                    items:
+                      oneOf:
+                        - $ref: '#/components/schemas/WidgetMultiStatusResult'
+                        - $ref: '#/components/schemas/InvalidWidgetIdMultiStatusError'
+                      description: >-
+                        Represents a single item in the multi-status delete
+                        response. Each item is one of a successful deletion
+                        result or an error indicating an invalid widget
+                        identifier in the bulk delete request.
+                    maxItems: 200
+                    minItems: 2
+                required:
+                  - widgets
+                x-zs-$id: DeletewidgetsResponse207
+              examples:
+                Success207:
+                  summary: Bulk widget deletion with mixed success and failure results
+                  value:
+                    widgets:
+                      - code: SUCCESS
+                        details:
+                          id: '111111000000129101'
+                        message: widget deleted successfully
+                        status: success
+                      - code: INVALID_DATA
+                        details:
+                          id: '111111000000129082'
+                        message: the given id seems to be invalid
+                        status: error
+                  description: >-
+                    Shows a multi-status bulk widget delete response where the
+                    widgets array contains a mix of successful and failed
+                    deletion results, with each item independently reporting its
+                    own code, status, and affected widget ID.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+        '400':
+          description: >-
+            One or more widget identifiers in the bulk delete request are
+            invalid or a required parameter is missing. Resolution: The request
+            must include valid widget identifiers, and all required parameters
+            must be provided.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    additionalProperties: false
+                    description: >-
+                      Represents the error response variant returned when one or
+                      more widget identifiers in the bulk delete request are
+                      invalid, containing a widgets array of invalid-identifier
+                      error objects.
+                    properties:
+                      widgets:
+                        type: array
+                        description: >-
+                          Represents the array of error objects returned when
+                          one or more widget identifiers in the delete request
+                          are invalid.
+                        items:
+                          $ref: '#/components/schemas/InvalidWidgetIdMultiStatusError'
+                        maxItems: 25
+                    required:
+                      - widgets
+                    x-zs-$id: DeletewidgetsError400Wrapper
+                  - $ref: '#/components/schemas/RequiredParameterMissingError'
+                x-zs-$id: DeletewidgetsError400
+                description: >-
+                  Represents the error response body returned when a bulk widget
+                  delete request fails due to invalid or missing input,
+                  containing a widgets array of error objects.
+              examples:
+                InvalidDataResponse1:
+                  summary: 400 error for an invalid widget ID in the delete request
+                  value:
+                    widgets:
+                      - code: INVALID_DATA
+                        details:
+                          id: '4486479000001393023'
+                        message: the given id seems to be invalid
+                        status: error
+                  description: >-
+                    Shows a 400 error response where one or more widget IDs in
+                    the delete request are invalid, with each affected item in
+                    the widgets array returning an INVALID_DATA code and the
+                    rejected widget ID.
+                RequiredParamMissingResponse1:
+                  summary: >-
+                    400 error when a required parameter is missing from the
+                    delete request
+                  value:
+                    code: REQUIRED_PARAM_MISSING
+                    details:
+                      param_name: ids
+                    message: One of the expected param is missing
+                    status: error
+                  description: >-
+                    Shows a 400 error response when a required parameter is
+                    absent from the delete request, with the response
+                    identifying the missing parameter name as ids in the details
+                    object.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+        '403':
+          description: >-
+            Permission denied to perform the delete operation on widgets.
+            Resolution: The CRM administrator must grant the required widget
+            settings permission to the user's profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoPermissionError'
+              examples:
+                NoPermissionResponse1:
+                  summary: NO_PERMISSION error when profile lacks widget delete access
+                  value:
+                    code: NO_PERMISSION
+                    details:
+                      permissions:
+                        - Crm_Implied_Advanced_Dev_Access
+                    message: no permission to perform an action on this record
+                    status: error
+                  description: >-
+                    Shows a 403 Forbidden response when the requesting user
+                    lacks the required CRM profile permission to delete widgets,
+                    returning the NO_PERMISSION error code and the missing
+                    permission name.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+      security:
+        - OAuth2:
+            - ZohoCRM.settings.widgets.DELETE
+  /settings/widgets/{widgetIdentifier}:
+    get:
+      summary: Get a Specific Widget
+      description: >-
+        To retrieve the complete configuration details of a specific widget in
+        your Zoho CRM organization, identified by its unique API name or ID.
+      operationId: getWidgetsSingleton
+      x-zs-llm-description: >-
+        Fetches the full metadata for one widget identified by id or api_name.
+        Use this before update or delete operations to verify hosting details,
+        state, and related configuration values for the exact widget.
+      x-zs-llm-examples:
+        - Success200
+      parameters:
+        - $ref: '#/components/parameters/ParamPathWidgetIdentifier'
+      responses:
+        '200':
+          description: >-
+            Returns the complete configuration details of the requested widget,
+            including its type, hosting configuration, mobile compatibility, and
+            other metadata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetDetailResponse'
+              examples:
+                Success200:
+                  summary: Successful retrieval of a single widget by identifier
+                  value:
+                    widgets:
+                      - created_time: '2025-09-03T12:53:58+05:30'
+                        associated: true
+                        hosting:
+                          url: https://id.sigmausercontent.com/app
+                          index: /index.html
+                          type: zoho
+                          file_name: null
+                        description: Example Content
+                        source: crm
+                        type: webtab
+                        created_by:
+                          name: Vasunthra T
+                          id: '448647900000062400'
+                        state: active
+                        modified_time: '2026-01-23T11:21:16+05:30'
+                        api_name: web2
+                        name: web2
+                        modified_by:
+                          name: Vasunthra T
+                          id: '448647900000062400'
+                        mobile_compatible: true
+                        id: '448647900000062506'
+                  description: >-
+                    Shows a successful response returning a widgets array with
+                    one entry, including the widget's created time, association
+                    status, hosting URL, name, mobile compatibility flag, state,
+                    and modifier reference.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+        '204':
+          description: >-
+            Indicates that the request was successful but no widget data was
+            found for the specified identifier.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+      security:
+        - OAuth2:
+            - ZohoCRM.settings.widgets.READ
+    put:
+      summary: Update Widget Configuration
+      description: >-
+        To update the configuration of an existing widget in your Zoho CRM
+        organization, identified by its API name or system-generated ID.
+        Editable properties include the widget name, description, hosting
+        details, and mobile compatibility settings.
+      operationId: putWidgets
+      x-zs-llm-description: >-
+        Updates an existing widget identified by id or api_name. Submit
+        multipart/form-data with metadata JSON for the widget, keep the payload
+        consistent with the current widget configuration, and remember that
+        api_name updates are not allowed.
+      x-zs-llm-examples:
+        - SamplePostRequest
+      parameters:
+        - $ref: '#/components/parameters/ParamPathWidgetIdentifier'
+      requestBody:
+        description: >-
+          The request body must contain a multipart/form-data payload with a
+          code field for the widget ZIP file binary content and a metadata field
+          containing the widget configuration as a JSON string.
+        content:
+          multipart/form-data:
+            schema:
+              description: >-
+                Represents the multipart form data payload for uploading a
+                widget ZIP file, including the binary file content and the
+                associated widget metadata.
+              type: object
+              properties:
+                code:
+                  type: string
+                  format: binary
+                  description: >-
+                    Specify the binary content of the widget ZIP file to be
+                    uploaded.
+                metadata:
+                  $ref: '#/components/schemas/WidgetMutateBatchPayload'
+                  description: >-
+                    JSON string containing the metadata of the widget package
+                    being uploaded. This should include details such as widget
+                    name, type, hosting information, and other relevant
+                    configuration parameters.
+              additionalProperties: false
+            examples:
+              SamplePostRequest:
+                summary: Update a widget configuration with metadata and file upload
+                value:
+                  metadata:
+                    widgets:
+                      - name: External Testing Widget
+                        api_name: External_Testing_Widget
+                        type: webtab
+                        mobile_compatible: false
+                        description: A sample external widget for testing purposes
+                        hosting:
+                          type: external
+                          url: null
+                          index: /index.html
+                          file_name: null
+                description: >-
+                  Shows a widget update request with metadata including the
+                  widget name, API name, and type set to webtab, submitted as
+                  multipart form data.
+      responses:
+        '200':
+          description: >-
+            Returns the result of the widget update operation, including a
+            widgets array with one object containing the operation code, status
+            message, and the API name and ID of the updated widget.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetModificationResponse'
+              examples:
+                Success200:
+                  summary: >-
+                    Successful widget update with SUCCESS code and widget
+                    reference details
+                  value:
+                    widgets:
+                      - code: SUCCESS
+                        details:
+                          api_name: all1
+                          id: '4486479000001156006'
+                        message: widget updated successfully
+                        status: success
+                  description: >-
+                    Shows a successful widget update response with a SUCCESS
+                    code, the widget API name, and the system-generated widget
+                    ID in the details object.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+        '400':
+          description: >-
+            The request contains invalid or missing widget configuration data.
+            Resolution: The request body must include all required fields with
+            valid values, and the metadata parameter must be a valid JSON
+            string.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    additionalProperties: false
+                    description: >-
+                      Represents a wrapped error response containing a widgets
+                      array of validation error objects returned when one or
+                      more widget fields in the request fail validation.
+                    properties:
+                      widgets:
+                        type: array
+                        description: >-
+                          Represents the array of error objects returned for
+                          each widget that failed validation in the request.
+                        items:
+                          oneOf:
+                            - $ref: >-
+                                #/components/schemas/InvalidWidgetTypeRequestError
+                            - $ref: '#/components/schemas/DuplicateWidgetApiNameError'
+                            - $ref: '#/components/schemas/WidgetPackageMissingError'
+                            - $ref: '#/components/schemas/HostingUrlMissingError'
+                            - $ref: '#/components/schemas/WidgetLimitExceededError'
+                            - $ref: >-
+                                #/components/schemas/MobileCompatibilityMismatchError
+                            - $ref: >-
+                                #/components/schemas/WidgetProcessingServiceError
+                            - $ref: '#/components/schemas/HostingIndexMissingError'
+                            - $ref: >-
+                                #/components/schemas/WidgetFeatureNotEnabledError
+                            - $ref: >-
+                                #/components/schemas/ApiNameUpdateNotAllowedError
+                          description: >-
+                            Represents an error object describing the validation
+                            failure for a single widget, including an error
+                            code, status, message, and contextual details about
+                            the field that caused the error.
+                        maxItems: 25
+                    required:
+                      - widgets
+                    x-zs-$id: PutwidgetsError400Wrapper
+                  - $ref: '#/components/schemas/InvalidMetadataBodyError'
+                  - $ref: '#/components/schemas/InvalidWidgetIdentifierError'
+                  - $ref: '#/components/schemas/WidgetsFieldTypeError'
+                  - $ref: '#/components/schemas/ExpectedParamMissingError'
+                x-zs-$id: PutwidgetsError400
+                description: >-
+                  Represents the error response body returned when the widget
+                  update request fails validation. Contains a widgets array with
+                  one or more error objects, each describing a validation
+                  failure for the submitted widget.
+              examples:
+                InvalidDataResponse1:
+                  summary: >-
+                    INVALID_DATA error when the provided type field value is
+                    invalid
+                  value:
+                    widgets:
+                      - code: INVALID_DATA
+                        details:
+                          api_name: type
+                          json_path: $.widgets[0].type
+                          supported_values:
+                            - related_list
+                            - webtab
+                            - sales_signals
+                            - home_page_dashboard
+                            - custom_button
+                            - setup_page
+                            - wizard
+                            - blueprint
+                            - record_list
+                            - record_detail
+                        message: the given value is invalid
+                        status: error
+                  description: >-
+                    Shows an INVALID_DATA error response returned when the value
+                    provided for the type field at $.widgets[0].type is not
+                    among the supported values.
+                DuplicateDataResponse1:
+                  summary: DUPLICATE_DATA error when the widget api_name already exists
+                  value:
+                    widgets:
+                      - code: DUPLICATE_DATA
+                        details:
+                          api_name: api_name
+                          json_path: $.widgets[0].api_name
+                        message: api name already exists
+                        status: error
+                  description: >-
+                    Shows a 400 error response where the DUPLICATE_DATA code is
+                    returned because the api_name field value already exists in
+                    the widget configuration at $.widgets[0].api_name.
+                DependentFileMissingResponse1:
+                  summary: >-
+                    DEPENDENT_FILE_MISSING error when the dependent code file is
+                    absent
+                  value:
+                    widgets:
+                      - code: DEPENDENT_FILE_MISSING
+                        details:
+                          dependee:
+                            api_name: hosting.type
+                            json_path: $.widgets[0].hosting.type
+                          param_name: code
+                        message: dependent code is missing
+                        status: error
+                  description: >-
+                    Shows a 400 error response where the DEPENDENT_FILE_MISSING
+                    code is returned because the dependent code file is missing,
+                    with the dependee identified as the hosting.type field at
+                    $.widgets[0].type.
+                DependentFieldMissingResponse1:
+                  summary: DEPENDENT_FIELD_MISSING error when the url field is absent
+                  value:
+                    widgets:
+                      - code: DEPENDENT_FIELD_MISSING
+                        details:
+                          dependee:
+                            api_name: type
+                            json_path: $.widgets[0].hosting.type
+                          api_name: url
+                          json_path: $.widgets[0].hosting.url
+                        message: Dependent Field missing
+                        status: error
+                  description: >-
+                    Shows a 400 error response returned when the required url
+                    field is missing, caused by a dependency on the type field
+                    in the widget hosting configuration.
+                LimitExceededResponse1:
+                  summary: LIMIT_EXCEEDED error when the widget limit of 50 is reached
+                  value:
+                    widgets:
+                      - code: LIMIT_EXCEEDED
+                        details:
+                          api_name: widgets
+                          json_path: $.widgets[0]
+                          limit: 50
+                        message: sorry, you have reached the widget limit of 50
+                        status: error
+                  description: >-
+                    Shows a LIMIT_EXCEEDED error response for the widgets field
+                    when the organization has reached the maximum limit of 50
+                    widgets.
+                DependentMismatchResponse1:
+                  summary: >-
+                    DEPENDENT_MISMATCH error when the type field value does not
+                    match the dependent field
+                  value:
+                    widgets:
+                      - code: DEPENDENT_MISMATCH
+                        details:
+                          dependee:
+                            api_name: mobile_compatible
+                            json_path: $.widgets[0].mobile_compatible
+                          api_name: type
+                          json_path: $.widgets[0].type
+                        message: dependent field is not matching
+                        status: error
+                  description: >-
+                    Shows a 400 error response where the DEPENDENT_MISMATCH code
+                    is returned because the type field value does not match the
+                    expected value of the dependee field mobile_compatible.
+                CannotProcessResponse1:
+                  summary: >-
+                    CANNOT_PROCESS error due to an internal server error during
+                    widget update
+                  value:
+                    widgets:
+                      - code: CANNOT_PROCESS
+                        details: {}
+                        message: internal error
+                        status: error
+                  description: >-
+                    Shows a 400 error response returned when the server
+                    encounters an internal error and cannot process the widget
+                    update request.
+                InvalidDataResponse2:
+                  summary: INVALID_DATA error when the widget ID or API name is invalid
+                  value:
+                    code: INVALID_DATA
+                    details:
+                      resource_path_index: 2
+                    message: the id or api_name given seems to be invalid
+                    status: error
+                  description: >-
+                    Shows an INVALID_DATA error response returned when the
+                    widget identifier supplied in the request, either an ID or
+                    API name, does not match any existing widget, with the
+                    resource_path_index indicating the position of the invalid
+                    value.
+                InvalidDataResponse3:
+                  summary: >-
+                    INVALID_DATA error when the widgets array exceeds the
+                    maximum allowed length
+                  value:
+                    code: INVALID_DATA
+                    details:
+                      maximum_length: 1
+                      api_name: widgets
+                      json_path: $.widgets
+                    message: invalid data
+                    status: error
+                  description: >-
+                    Shows an INVALID_DATA error response returned when the
+                    widgets array in the request body exceeds the allowed
+                    maximum length, with the error targeting the $.widgets JSON
+                    path.
+                DependentFieldMissingResponse2:
+                  summary: DEPENDENT_FIELD_MISSING error when the index field is absent
+                  value:
+                    widgets:
+                      - code: DEPENDENT_FIELD_MISSING
+                        details:
+                          dependee:
+                            api_name: type
+                            json_path: $.widgets[0].hosting.type
+                          api_name: index
+                          json_path: $.widgets[0].hosting.index
+                        message: dependent field index is missing
+                        status: error
+                  description: >-
+                    Shows a 400 error response where the DEPENDENT_FIELD_MISSING
+                    code is returned because the index field is absent, with the
+                    dependee identified as the type field at $.widgets[0].type.
+                FeatureNotEnabledResponse1:
+                  summary: >-
+                    INVALID_DATA error when the widget type refers to a feature
+                    not yet enabled
+                  value:
+                    widgets:
+                      - code: INVALID_DATA
+                        details:
+                          api_name: type
+                          json_path: $.widgets[0].type
+                        message: feature is not enabled yet for the type
+                        status: error
+                  description: >-
+                    Shows an INVALID_DATA error response returned when the
+                    specified widget type refers to a feature that has not been
+                    enabled, with the error targeting the type field at
+                    $.widgets[0].type.
+                ApiNameUpdateNotAllowedResponse:
+                  summary: >-
+                    NOT_ALLOWED error when attempting to update the widget
+                    api_name
+                  value:
+                    widgets:
+                      - code: NOT_ALLOWED
+                        details: {}
+                        message: api_name update is not allowed
+                        status: error
+                  description: >-
+                    Shows a 400 error response returned when the request
+                    attempts to update the api_name of an existing widget, which
+                    is not permitted.
+                ExpectedParamMissingResponse1:
+                  summary: >-
+                    EXPECTED_PARAM_MISSING error when the metadata parameter is
+                    absent
+                  value:
+                    code: EXPECTED_PARAM_MISSING
+                    details:
+                      params:
+                        - metadata
+                    message: One of the expected parameter is missing
+                    status: error
+                  description: >-
+                    Shows a 400 error response where the EXPECTED_PARAM_MISSING
+                    code is returned because the metadata parameter was not
+                    included in the multipart form-data request body.
+                InvalidMetadataBodyResponse1:
+                  summary: INVALID_DATA error when metadata body contains invalid JSON
+                  value:
+                    code: INVALID_DATA
+                    details:
+                      expected_data_type: json
+                    message: invalid body
+                    status: error
+                  description: >-
+                    Shows an INVALID_DATA error response returned when the
+                    metadata body in the multipart form-data request is not
+                    valid JSON, with the expected_data_type detail indicating
+                    the required format.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+        '403':
+          description: >-
+            No permission to perform an action on this record. Resolution: The
+            CRM administrator must grant the required widget settings permission
+            to the user's profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoPermissionError'
+              examples:
+                NoPermissionResponse1:
+                  summary: >-
+                    NO_PERMISSION error when the user lacks permission to update
+                    widget settings
+                  value:
+                    code: NO_PERMISSION
+                    details:
+                      permissions:
+                        - Crm_Implied_Advanced_Dev_Access
+                    message: no permission to perform an action on this record
+                    status: error
+                  description: >-
+                    Shows a NO_PERMISSION error response returned when the
+                    requesting user's CRM profile lacks the required permission
+                    to update widget settings.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+      security:
+        - OAuth2:
+            - ZohoCRM.settings.widgets.UPDATE
+    delete:
+      summary: Delete a Widget by Identifier
+      description: >-
+        To delete a specific widget identified by its unique API name or ID in
+        your Zoho CRM organization.
+      operationId: deleteWidgetsByIdentifier
+      x-zs-llm-description: >-
+        Deletes a single widget by id or api_name. Use this when a widget is no
+        longer needed, and be aware that removal can fail if the widget is still
+        associated with one or more CRM components.
+      x-zs-llm-examples:
+        - Success200
+      parameters:
+        - $ref: '#/components/parameters/ParamPathWidgetIdentifier'
+      responses:
+        '200':
+          description: Returns the deletion result for the specified widget.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetBulkDeleteResponse'
+              examples:
+                Success200:
+                  summary: Successful deletion of a widget by identifier
+                  value:
+                    widgets:
+                      - code: SUCCESS
+                        details:
+                          id: '4486479000001396045'
+                        message: widget deleted successfully
+                        status: success
+                  description: >-
+                    Shows a successful widget deletion response where the
+                    widgets array contains a single result with a SUCCESS code,
+                    the deleted widget's ID, and a confirmation message.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+        '400':
+          description: >-
+            The widget cannot be deleted or the identifier is invalid.
+            Resolution: The widget must not be associated with any components
+            before deletion, and the widget ID or API name in the request must
+            match an existing widget.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/WidgetDeletionNotAllowedError'
+                  - $ref: '#/components/schemas/InvalidWidgetIdentifierError'
+                x-zs-$id: DeletewidgetsByIdentifierError400
+                description: >-
+                  Represents a 400 Bad Request error response. Contains one of
+                  the following error variants:
+
+
+                  WidgetDeletionNotAllowedError - Returned when the widget is
+                  associated with one or more components and cannot be deleted.
+
+
+                  InvalidWidgetIdentifierError - Returned when the provided
+                  widget ID or API name does not match any existing widget.
+              examples:
+                NotAllowedResponse1:
+                  summary: >-
+                    NOT_ALLOWED error when the widget is associated with one or
+                    more components
+                  value:
+                    code: NOT_ALLOWED
+                    details:
+                      resource_path_index: 2
+                    message: >-
+                      the widget is been associated with one or more
+                      component(s)
+                    status: error
+                  description: >-
+                    Shows a 400 error response returned when the widget cannot
+                    be deleted because it is associated with one or more
+                    components, with error code NOT_ALLOWED and the index of the
+                    conflicting resource path.
+                InvalidDataResponse1:
+                  summary: >-
+                    INVALID_DATA error when the widget identifier does not match
+                    any existing widget
+                  value:
+                    code: INVALID_DATA
+                    details:
+                      resource_path_index: 2
+                    message: the id or api_name given seems to be invalid
+                    status: error
+                  description: >-
+                    Shows a 400 error response returned when the provided widget
+                    identifier does not match any existing widget, with error
+                    code INVALID_DATA and a message indicating the id or
+                    api_name is invalid.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+        '403':
+          description: >-
+            Permission denied to perform this action on the widget. Resolution:
+            The CRM administrator must grant the required widget settings
+            permission to the user's profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoPermissionError'
+              examples:
+                NoPermissionResponse1:
+                  summary: >-
+                    NO_PERMISSION error when the user lacks permission to delete
+                    widget settings
+                  value:
+                    code: NO_PERMISSION
+                    details:
+                      permissions:
+                        - Crm_Implied_Advanced_Dev_Access
+                    message: no permission to perform an action on this record
+                    status: error
+                  description: >-
+                    Shows a 403 error response returned when the requesting user
+                    lacks the required CRM profile permission to delete widget
+                    settings, with error code NO_PERMISSION and the missing
+                    permission name in the details.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+      security:
+        - OAuth2:
+            - ZohoCRM.settings.widgets.DELETE
+  /settings/widgets/{widgetIdentifier}/code:
+    get:
+      summary: Download Widget Code
+      description: >-
+        To download the code package for a widget in your Zoho CRM organization,
+        identified by its widget ID or API name.
+      operationId: getCode
+      x-zs-llm-description: >-
+        Downloads the source package for one widget by id or api_name. This
+        endpoint supports only internal widgets and requires a valid version;
+        use it when the widget code needs to be reviewed, exported, or updated.
+      x-zs-llm-examples:
+        - Success200
+      parameters:
+        - $ref: '#/components/parameters/ParamQueryVersion'
+        - $ref: '#/components/parameters/ParamPathWidgetIdentifier'
+      responses:
+        '200':
+          description: >-
+            Returns the widget code package as a binary ZIP file for the
+            specified widget.
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+                description: >-
+                  Represents the binary ZIP file containing the widget code
+                  package.
+                x-zs-$id: WidgetCodeDownloadResponse
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+        '400':
+          description: >-
+            The widget identifier provided does not match any existing widget,
+            or the widget's code cannot be downloaded because it is externally
+            hosted. Resolution: The widget ID or api_name in the request path
+            must correspond to an existing, internally hosted widget.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/InvalidWidgetIdentifierError'
+                  - $ref: '#/components/schemas/WidgetCodeDownloadNotAllowedError'
+                  - $ref: '#/components/schemas/WidgetCodeDownloadVersionError'
+                x-zs-$id: GetcodeError400
+                description: >-
+                  Represents the error response returned when the request is
+                  invalid. Contains one of the following error variants:
+                  InvalidWidgetIdentifierError, returned when the provided
+                  widget ID or api_name does not match any existing widget; or
+                  WidgetCodeDownloadNotAllowedError, returned when attempting to
+                  download code for an externally hosted widget.
+              examples:
+                InvalidDataResponse1:
+                  summary: INVALID_DATA error for an unrecognized widget ID or API name
+                  value:
+                    code: INVALID_DATA
+                    details:
+                      resource_path_index: 2
+                    message: the id or api_name given seems to be invalid
+                    status: error
+                  description: >-
+                    Shows a 400 error response where the widget identifier
+                    supplied in the request path does not match any known widget
+                    ID or API name.
+                NotAllowedResponse1:
+                  summary: >-
+                    NOT_ALLOWED error when attempting to download an external
+                    widget
+                  value:
+                    code: NOT_ALLOWED
+                    details:
+                      resource_path_index: 2
+                    message: only internal widgets can be downloaded
+                    status: error
+                  description: >-
+                    Shows a 400 error response where the requested widget is an
+                    external widget and code download is restricted to internal
+                    widgets only.
+                InvalidDataResponse2:
+                  summary: INVALID_DATA error for an invalid version parameter
+                  value:
+                    code: INVALID_DATA
+                    details:
+                      param_name: version
+                    message: invalid version passed
+                    status: error
+                  description: >-
+                    Shows a 400 error response where the version parameter
+                    supplied in the request is not a recognized value for widget
+                    code download.
+          headers:
+            X-API-CREDITS-REMAINING:
+              schema:
+                type: string
+                format: int64
+                description: >
+                  Present when >=50% of base daily credits (excluding add-on
+                  credits) are consumed. Value is total remaining credits
+                  including add-on credits for the rolling 24-hour window.
+                pattern: ^[0-9]+$
+                minLength: 1
+                maxLength: 19
+              required: false
+      security:
+        - OAuth2:
+            - ZohoCRM.settings.widgets.READ
+components:
+  schemas:
+    NoPermissionError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when the user's profile does not
+        have the required permission to perform the requested action on widget
+        settings.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code indicating a permission denial.
+
+            Possible values:
+
+            NO_PERMISSION - The user's profile does not have the required
+            permission to perform the action on widget settings.
+          enum:
+            - NO_PERMISSION
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents an object containing details about the missing
+            permissions that caused the error.
+          properties:
+            permissions:
+              type: array
+              description: >-
+                Represents the list of permission names that the user's profile
+                is missing for the requested action.
+              items:
+                type: string
+                description: >-
+                  Represents the name of a missing permission required to
+                  perform the action on widget settings.
+                maxLength: 255
+              maxItems: 5
+          required:
+            - permissions
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the permission denial.
+
+            Possible values:
+
+            no permission to perform an action on this record - The user does
+            not have the required profile permission to perform the action on
+            the requested widget resource.
+          enum:
+            - no permission to perform an action on this record
+        status:
+          type: string
+          description: >-
+            Represents the status of the response.
+
+            Possible values:
+
+            error - Indicates that the request failed due to a permission
+            denial.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: No Permission Error
+      x-zs-$id: NoPermissionError
+    NullableModifierReference:
+      description: >-
+        Represents a nullable reference to the user who last modified the
+        widget. Contains the user's ID and name when the widget has been
+        modified, or null when the widget has never been modified.
+      oneOf:
+        - type: object
+          additionalProperties: false
+          description: >-
+            Represents the user who last modified the widget, including the
+            user's unique identifier and display name.
+          properties:
+            name:
+              type: string
+              description: Represents the name of the user who last modified the widget.
+              maxLength: 255
+            id:
+              type: string
+              description: >-
+                Represents the unique identifier of the user who last modified
+                the widget.
+              format: int64
+              pattern: ^[0-9]+$
+              minLength: 1
+              maxLength: 19
+          required:
+            - id
+            - name
+          x-zs-$id: ModifierReferenceValue
+        - type: 'null'
+          description: >-
+            Represents the absence of a modifier reference, indicating that the
+            widget has never been modified.
+          x-zs-$id: ModifierReferenceNull
+      title: Nullable Modifier Reference
+      x-zs-$id: NullableModifierReference
+    WidgetLimitExceededError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when the maximum allowed number
+        of widgets has been reached in the CRM organization.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code indicating the nature of the failure.
+
+            Possible values:
+
+            LIMIT_EXCEEDED - The maximum allowed number of widgets has been
+            reached.
+          enum:
+            - LIMIT_EXCEEDED
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents additional details about the widget limit violation,
+            including the API name, JSON path, and the maximum allowed widget
+            limit.
+          properties:
+            api_name:
+              type: string
+              description: >-
+                Represents the API name of the widget for which the limit was
+                exceeded.
+              maxLength: 255
+            limit:
+              type: integer
+              format: int32
+              description: >-
+                Represents the maximum number of widgets allowed in the CRM
+                organization.
+            json_path:
+              type: string
+              description: >-
+                Represents the JSON path to the field or element in the request
+                payload that triggered the widget limit error.
+              maxLength: 1000
+          required:
+            - api_name
+            - json_path
+            - limit
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the widget limit violation.
+
+            Possible values:
+
+            sorry, you have reached the widget limit of 50 - The maximum number
+            of 50 widgets allowed in the CRM organization has been reached.
+          enum:
+            - sorry, you have reached the widget limit of 50
+        status:
+          type: string
+          description: >-
+            Represents the status of the API response.
+
+            Possible values:
+
+            error - Indicates that the request failed because the widget limit
+            has been exceeded.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Widget Limit Exceeded Error
+      x-zs-$id: WidgetLimitExceededError
+    InvalidWidgetTypeQueryError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when the type query parameter is
+        empty or does not match one of the supported widget types. Contains an
+        error code, message, status, and validation details identifying the
+        invalid parameter.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code identifying the type of validation
+            failure.
+
+            Possible values:
+
+            INVALID_DATA - The value provided for the type query parameter is
+            not a supported widget type or is empty.
+          enum:
+            - INVALID_DATA
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents an object containing validation details about the invalid
+            query parameter that caused the error.
+          properties:
+            param_name:
+              type: string
+              description: >-
+                Represents the name of the query parameter for which the invalid
+                value was submitted.
+              maxLength: 255
+          required:
+            - param_name
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the validation failure.
+
+            Possible values:
+
+            the value given for the parameter is invalid - The value provided
+            for the type query parameter is not one of the supported widget
+            types or is empty.
+          enum:
+            - the value given for the parameter is invalid
+        status:
+          type: string
+          description: >-
+            Represents the status of the API response for this error condition.
+
+            Possible values:
+
+            error - Indicates that the request failed due to an invalid type
+            query parameter value.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Invalid Widget Type Query Error
+      x-zs-$id: InvalidWidgetTypeQueryError
+    WidgetMultiStatusResult:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents a 207 Multi-Status item for bulk delete operations, including
+        result code, message, and reference details.
+      properties:
+        code:
+          type: string
+          description: |-
+            Represents the result code for the bulk delete operation item.
+            Possible values:
+            SUCCESS - The widget was successfully deleted.
+          const: SUCCESS
+        details:
+          $ref: '#/components/schemas/WidgetReferenceDetails'
+        message:
+          type: string
+          description: >-
+            Represents the message describing the outcome of the bulk delete
+            operation for the widget item.
+          maxLength: 255
+        status:
+          type: string
+          description: >-
+            Represents the status of the bulk delete operation for the widget
+            item.
+
+            Possible values:
+
+            success - The delete operation for this widget completed
+            successfully.
+          const: success
+      title: Widget Multi-Status Result
+      x-zs-$id: WidgetMultiStatusResult
+    WidgetPackageMissingError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when internal Zoho hosting
+        requires a widget package but no code file is provided in the request.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code indicating the nature of the failure.
+
+            Possible values:
+
+            DEPENDENT_FILE_MISSING - The required widget code package file is
+            missing from the request.
+          enum:
+            - DEPENDENT_FILE_MISSING
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents additional details about the missing dependent file,
+            including information about the affected parameter and its dependee.
+          properties:
+            dependee:
+              type: object
+              additionalProperties: false
+              description: >-
+                Represents the widget field or component that depends on the
+                missing code file, identified by its API name and JSON path.
+              properties:
+                api_name:
+                  type: string
+                  description: >-
+                    Represents the API name of the dependent widget component
+                    for which the code file is missing.
+                  maxLength: 255
+                json_path:
+                  type: string
+                  description: >-
+                    Represents the JSON path to the dependent widget component
+                    for which the code file is missing.
+                  maxLength: 1000
+              required:
+                - api_name
+                - json_path
+            param_name:
+              type: string
+              description: >-
+                Represents the name of the request parameter for which the
+                dependent code file is missing.
+              maxLength: 255
+          required:
+            - dependee
+            - param_name
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the nature of the failure.
+
+            Possible values:
+
+            dependent code is missing - The widget code package required for
+            internal hosting was not provided in the request.
+          enum:
+            - dependent code is missing
+        status:
+          type: string
+          description: >-
+            Represents the status of the API response.
+
+            Possible values:
+
+            error - Indicates that the request failed due to a missing widget
+            code package.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Widget Package Missing Error
+      x-zs-$id: WidgetPackageMissingError
+    WidgetBulkDeleteResponse:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the response returned after a bulk widget delete operation in
+        Zoho CRM, containing per-item operation results that indicate the
+        success or failure of each individual delete request.
+      properties:
+        widgets:
+          type: array
+          description: >-
+            Represents the list of per-item operation results for the bulk
+            delete request. Each item in the array indicates the outcome of the
+            delete operation for a corresponding widget, including a status
+            code, message, and details referencing the affected widget.
+          items:
+            $ref: '#/components/schemas/WidgetOperationResult'
+          maxItems: 200
+      title: Widget Bulk Delete Response
+      x-zs-$id: WidgetBulkDeleteResponse
+    WidgetHostingDetails:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the hosting configuration of a widget, including the hosting
+        type (zoho or external), the entry point (start page), an optional base
+        URL, and the uploaded package file name.
+      properties:
+        file_name:
+          type:
+            - string
+            - 'null'
+          description: >-
+            Represents the name of the uploaded package file for the widget.
+            This field is applicable when the widget is hosted on Zoho's
+            infrastructure and the code is deployed as a packaged zip file.
+          maxLength: 100
+        index:
+          type: string
+          description: >-
+            Represents the start page (entry point) of the widget, typically the
+            path to the index file within the hosted package.
+          maxLength: 250
+        type:
+          type: string
+          description: >-
+            Represents the hosting type of the widget.
+
+            Possible values:
+
+            zoho - The widget is hosted on Zoho's infrastructure and deployed as
+            an uploaded package file.
+
+            external - The widget is hosted on an external server and accessed
+            via a secure URL.
+          enum:
+            - zoho
+            - external
+        url:
+          type: string
+          description: >-
+            Represents the base URL of the widget. For externally hosted
+            widgets, this is the secure HTTPS URL from which the widget is
+            served.
+          maxLength: 1000
+      required:
+        - file_name
+        - type
+        - url
+      title: Widget Hosting Details
+    HostingUrlMissingError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error returned when the hosting.type field is set to
+        external but the required hosting.url field is absent from the request.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code identifying the type of validation
+            failure.
+
+            Possible values:
+
+            DEPENDENT_FIELD_MISSING - The required hosting.url field is absent
+            when hosting.type is set to external.
+          enum:
+            - DEPENDENT_FIELD_MISSING
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents the validation details associated with the error,
+            including the API name and JSON path of the missing dependent field
+            and the field it depends on.
+          properties:
+            dependee:
+              type: object
+              additionalProperties: false
+              description: >-
+                Represents the field on which the missing field depends,
+                including its API name and JSON path within the request payload.
+              properties:
+                api_name:
+                  type: string
+                  description: >-
+                    Represents the API name of the controlling field whose value
+                    made the missing field required.
+                  maxLength: 255
+                json_path:
+                  type: string
+                  description: >-
+                    Represents the JSON path of the controlling field within the
+                    request payload.
+                  maxLength: 1000
+              required:
+                - api_name
+                - json_path
+            api_name:
+              type: string
+              description: >-
+                Represents the API name of the field that is missing from the
+                request.
+              maxLength: 255
+            json_path:
+              type: string
+              description: >-
+                Represents the JSON path of the missing field within the request
+                payload.
+              maxLength: 1000
+          required:
+            - api_name
+            - dependee
+            - json_path
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the validation failure.
+
+            Possible values:
+
+            Dependent Field missing - The required hosting.url field is absent
+            because the hosting.type field is set to external.
+          enum:
+            - Dependent Field missing
+        status:
+          type: string
+          description: >-
+            Represents the status of the API response.
+
+            Possible values:
+
+            error - Indicates that the request failed due to a missing dependent
+            field.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Hosting URL Missing Error
+      x-zs-$id: HostingUrlMissingError
+    InvalidWidgetIdMultiStatusError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents a multi-status error item indicating an invalid widget
+        identifier in a bulk delete request.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code for an invalid widget identifier.
+
+            Possible values:
+
+            INVALID_DATA - The widget ID provided in the bulk delete request is
+            invalid.
+          const: INVALID_DATA
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents the details of the validation error, including the
+            identifier that failed validation.
+          properties:
+            id:
+              type: string
+              description: >-
+                Represents the widget ID that was determined to be invalid
+                during the bulk delete operation.
+              format: int64
+              pattern: ^[0-9]+$
+              minLength: 1
+              maxLength: 19
+          required:
+            - id
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the invalid widget
+            identifier issue.
+
+            Possible values:
+
+            the given id seems to be invalid - The widget ID supplied in the
+            request does not correspond to an existing widget.
+          const: the given id seems to be invalid
+        status:
+          type: string
+          description: >-
+            Represents the status of the individual item in the multi-status
+            response.
+
+            Possible values:
+
+            error - The operation for this item failed due to an invalid widget
+            identifier.
+          const: error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Invalid Widget ID Multi-Status Error
+      x-zs-$id: InvalidWidgetIdMultiStatusError
+    WidgetSubmissionResponse:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the response returned after submitting a widget creation
+        request, containing the result for each submitted widget in the widgets
+        array.
+      properties:
+        widgets:
+          type: array
+          description: >-
+            Represents the list of per-item operation results. Each element in
+            the array corresponds to the outcome of a submitted widget
+            operation, including a status code, message, and details referencing
+            the affected widget.
+          items:
+            $ref: '#/components/schemas/WidgetOperationResult'
+          maxItems: 1
+      title: Widget Submission Response
+      x-zs-$id: WidgetSubmissionResponse
+    WidgetConfigPayload:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents a widget definition used in write operations, including its
+        API name, type, display name, description, mobile compatibility, and
+        hosting configuration.
+      properties:
+        api_name:
+          type:
+            - string
+            - 'null'
+          description: >-
+            Represents the unique API identifier for the widget, used to
+            reference it programmatically across the CRM.
+          pattern: ^(?!.*__)(?!_)(?!.*_$)[a-zA-Z][a-zA-Z0-9_]*$
+          maxLength: 50
+        hosting:
+          $ref: '#/components/schemas/WidgetHostingMutableAlt'
+          description: Contains configuration related to widget hosting. (Required)
+        name:
+          type: string
+          description: Represents the display name of the widget.
+          maxLength: 30
+          pattern: ^([^!-,:-@\[-^`{-~]+)$
+        description:
+          type:
+            - string
+            - 'null'
+          description: Represents a short description explaining the purpose of the widget.
+          maxLength: 250
+        mobile_compatible:
+          type:
+            - boolean
+            - 'null'
+          description: |-
+            Indicates whether the widget supports mobile devices.
+            Possible values:
+            true - The widget is compatible with mobile devices.
+            false - The widget is not compatible with mobile devices.
+        type:
+          type: string
+          description: >-
+            Represents the type and placement of the widget within the CRM
+            interface.
+
+            Possible values:
+
+            related_list - The widget is embedded in the related list section of
+            a record detail page.
+
+            webtab - The widget is displayed as a web tab in the CRM navigation.
+
+            sales_signals - The widget is placed in the Sales Signals panel.
+
+            home_page_dashboard - The widget appears on the CRM home page
+            dashboard.
+
+            custom_button - The widget is triggered via a custom button.
+
+            setup_page - The widget is embedded within a CRM setup page.
+
+            wizard - The widget is integrated into a CRM Wizard flow.
+
+            blueprint - The widget is used within a Blueprint stage.
+
+            record_list - The widget is embedded in a module record list view.
+
+            record_detail - The widget is embedded in a record detail view.
+          enum:
+            - related_list
+            - webtab
+            - sales_signals
+            - home_page_dashboard
+            - custom_button
+            - setup_page
+            - wizard
+            - blueprint
+            - record_list
+            - record_detail
+      required:
+        - hosting
+        - name
+        - type
+      title: Widget Configuration Payload
+    HostingIndexMissingError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents an error response returned when the hosting.type field is set
+        to zoho but the required hosting.index field is absent from the request
+        payload.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code identifying the type of validation
+            failure.
+
+            Possible values:
+
+            DEPENDENT_FIELD_MISSING - The required hosting.index field is
+            missing when hosting.type is set to zoho.
+          enum:
+            - DEPENDENT_FIELD_MISSING
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents the validation details associated with the error,
+            identifying the missing field and its location in the request
+            payload.
+          properties:
+            dependee:
+              type: object
+              additionalProperties: false
+              description: >-
+                Represents the dependent field details that require the missing
+                field to be present in the request.
+              properties:
+                api_name:
+                  type: string
+                  description: >-
+                    Represents the API name of the dependent field that requires
+                    the missing hosting.index field.
+                  maxLength: 255
+                json_path:
+                  type: string
+                  description: >-
+                    Represents the JSON path of the dependent field within the
+                    request payload that requires the missing hosting.index
+                    field.
+                  maxLength: 1000
+              required:
+                - api_name
+                - json_path
+            api_name:
+              type: string
+              description: >-
+                Represents the API name of the field in the request that
+                triggered the validation error.
+              maxLength: 255
+            json_path:
+              type: string
+              description: >-
+                Represents the JSON path of the field in the request that
+                triggered the validation error.
+              maxLength: 1000
+          required:
+            - api_name
+            - dependee
+            - json_path
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the validation failure.
+
+            Possible values:
+
+            dependent field index is missing - The required hosting.index field
+            was not provided in the request when hosting.type is set to zoho.
+          enum:
+            - dependent field index is missing
+        status:
+          type: string
+          description: >-
+            Represents the status of the API response for this error.
+
+            Possible values:
+
+            error - Indicates the request failed due to a missing dependent
+            field.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Hosting Index Missing Error
+      x-zs-$id: HostingIndexMissingError
+    WidgetBatchPayload:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the request body structure for write operations on widgets,
+        containing a widgets array of widget configuration objects.
+      properties:
+        widgets:
+          type: array
+          description: >-
+            Specify the widget configuration objects to include in the request.
+            Refer to the [Widget Configuration
+            Payload](crm_widgets.yaml#$.components.schemas.WidgetConfigPayload)
+            resource for valid values.
+          items:
+            $ref: '#/components/schemas/WidgetConfigPayload'
+          maxItems: 1
+      required:
+        - widgets
+      title: Widget Batch Payload
+    DuplicateWidgetApiNameError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when the provided API name
+        already exists in the CRM organization. Contains the error code, status,
+        message, and contextual details identifying the conflicting API name and
+        its location in the request.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code indicating the type of failure.
+
+            Possible values:
+
+            DUPLICATE_DATA - The provided API name already exists in the Zoho
+            CRM organization.
+          enum:
+            - DUPLICATE_DATA
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents an object containing contextual details about the
+            duplicate API name error, including the conflicting API name and its
+            location in the request.
+          properties:
+            api_name:
+              type: string
+              description: >-
+                Represents the API name of the widget that caused the duplicate
+                data error.
+              maxLength: 255
+            json_path:
+              type: string
+              description: >-
+                Represents the JSON path to the field in the request payload
+                where the duplicate API name was detected.
+              maxLength: 1000
+          required:
+            - api_name
+            - json_path
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the reason for the failure.
+
+            Possible values:
+
+            api name already exists - The API name provided in the request is
+            already in use by another widget.
+          enum:
+            - api name already exists
+        status:
+          type: string
+          description: >-
+            Represents the status of the API response.
+
+            Possible values:
+
+            error - Indicates that the request failed due to a duplicate API
+            name.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Duplicate Widget API Name Error
+      x-zs-$id: DuplicateWidgetApiNameError
+    WidgetReferenceDetails:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents a widget reference identifying a widget created or affected
+        by an operation, using its ID and API name.
+      properties:
+        api_name:
+          type: string
+          description: >-
+            Represents the API name of the widget created or affected by the
+            operation.
+          maxLength: 255
+          x-zs-$id: CreatedWidgetApiName
+        id:
+          type: string
+          description: >-
+            Represents the unique identifier of the widget created or affected
+            by the operation.
+          maxLength: 255
+          x-zs-$id: CreatedWidgetId
+      title: Widget Reference Details
+    WidgetsFieldTypeError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents an error response returned when the widgets field in the
+        request body contains a value of an invalid data type, including
+        validation details such as the API name, JSON path, and maximum length
+        of the invalid field.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code indicating the type of validation failure.
+
+            Possible values:
+
+            INVALID_DATA - The widgets field in the request body has an invalid
+            data type.
+          enum:
+            - INVALID_DATA
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents the validation details associated with the field type
+            error, including the API name, JSON path, and maximum length of the
+            invalid field.
+          properties:
+            maximum_length:
+              type: integer
+              format: int32
+              description: >-
+                Represents the maximum length allowed for the field that failed
+                validation.
+            api_name:
+              type: string
+              description: >-
+                Represents the API name of the widget field that failed
+                validation.
+              maxLength: 255
+            json_path:
+              type: string
+              description: >-
+                Represents the JSON path to the field in the request body that
+                failed validation.
+              maxLength: 1000
+          required:
+            - api_name
+            - json_path
+            - maximum_length
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the validation failure.
+
+            Possible values:
+
+            invalid data - The widgets field in the request body contains a
+            value of an invalid data type.
+          enum:
+            - invalid data
+        status:
+          type: string
+          description: >-
+            Represents the status of the API response.
+
+            Possible values:
+
+            error - Indicates that the request failed due to a field type
+            validation error.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Widgets Field Type Error
+      x-zs-$id: WidgetsFieldTypeError
+    RequiredParameterMissingError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when a required parameter is not
+        provided in the request. Includes the error code, status, message, and
+        details about the missing parameter.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code indicating that a required parameter is
+            missing.
+
+            Possible values:
+
+            REQUIRED_PARAM_MISSING - The request is missing a required
+            parameter.
+          enum:
+            - REQUIRED_PARAM_MISSING
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents an object containing additional details about the missing
+            parameter, including the name of the parameter that was not
+            provided.
+          properties:
+            param_name:
+              type: string
+              description: >-
+                Represents the name of the required parameter that was not
+                provided in the request.
+              maxLength: 255
+          required:
+            - param_name
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the missing parameter
+            condition.
+
+            Possible values:
+
+            One of the expected param is missing - Indicates that a required
+            parameter was not included in the request.
+
+            One of the expected parameter is missing - Indicates that a required
+            parameter was not included in the request.
+          enum:
+            - One of the expected param is missing
+            - One of the expected parameter is missing
+        status:
+          type: string
+          description: >-
+            Represents the status of the response, indicating that the request
+            resulted in an error.
+
+            Possible values:
+
+            error - The request failed due to a missing required parameter.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Required Parameter Missing Error
+      x-zs-$id: RequiredParameterMissingError
+    ExpectedParamMissingError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when a required parameter is not
+        included in the multipart form-data request body.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code indicating that a required parameter is
+            missing from the request.
+
+            Possible values:
+
+            EXPECTED_PARAM_MISSING - A required parameter was not included in
+            the multipart form-data request body.
+          enum:
+            - EXPECTED_PARAM_MISSING
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents the error details listing the names of the required
+            parameters that are missing from the request.
+          properties:
+            params:
+              type: array
+              description: >-
+                Represents the list of expected parameter names that are missing
+                from the request.
+              items:
+                type: string
+                description: >-
+                  Represents the name of a required parameter that is missing
+                  from the request.
+                maxLength: 30
+              maxItems: 2
+          required:
+            - params
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the missing parameter
+            condition.
+
+            Possible values:
+
+            One of the expected parameter is missing - Indicates that at least
+            one required parameter was not included in the request.
+          enum:
+            - One of the expected parameter is missing
+        status:
+          type: string
+          description: >-
+            Represents the status of the API response for this error.
+
+            Possible values:
+
+            error - Indicates that the request failed due to a missing required
+            parameter.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Expected Parameter Missing Error
+      x-zs-$id: ExpectedParamMissingError
+    InvalidMetadataBodyError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents an error response returned when the metadata parameter
+        contains an invalid body, such as an empty string or a JSON object
+        instead of the expected JSON array format.
+      properties:
+        code:
+          type: string
+          description: |-
+            Represents the error code indicating the nature of the failure.
+            Possible values:
+            INVALID_DATA - The metadata parameter contains an invalid body.
+          enum:
+            - INVALID_DATA
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents the additional details about the error, including the
+            expected data type for the metadata parameter.
+          properties:
+            expected_data_type:
+              type: string
+              description: |-
+                Represents the expected data type for the metadata parameter.
+                Possible values:
+                json - The metadata parameter must be a valid JSON array.
+              enum:
+                - json
+          required:
+            - expected_data_type
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the invalid metadata body
+            condition.
+
+            Possible values:
+
+            invalid body - The metadata parameter contains an invalid body.
+          enum:
+            - invalid body
+        status:
+          type: string
+          description: |-
+            Represents the status of the API response.
+            Possible values:
+            error - The request failed due to an invalid metadata body.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Invalid Metadata Body Error
+      x-zs-$id: InvalidMetadataBodyError
+    WidgetCodeDownloadNotAllowedError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when attempting to download the
+        code for an externally hosted widget, which is not supported.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code indicating that the requested operation is
+            not permitted.
+
+            Possible values:
+
+            NOT_ALLOWED - The code download operation is not allowed for
+            externally hosted widgets.
+          enum:
+            - NOT_ALLOWED
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents additional details about the error, including the index
+            of the resource path that triggered the restriction.
+          properties:
+            resource_path_index:
+              type: integer
+              format: int32
+              description: >-
+                Represents the zero-based index of the resource path in the
+                request that caused the download restriction error.
+          required:
+            - resource_path_index
+        message:
+          type: string
+          description: >-
+            Represents the error message describing why the download request was
+            rejected.
+
+            Possible values:
+
+            only internal widgets can be downloaded - The widget is externally
+            hosted and its code cannot be downloaded through this API.
+          enum:
+            - only internal widgets can be downloaded
+        status:
+          type: string
+          description: |-
+            Represents the status of the API response.
+            Possible values:
+            error - Indicates that the request was not processed successfully.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Widget Code Download Not Allowed Error
+      x-zs-$id: WidgetCodeDownloadNotAllowedError
+    ApiNameUpdateNotAllowedError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when an attempt is made to update
+        the api_name field of an existing widget, which is not permitted.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code indicating that the requested operation is
+            not allowed.
+
+            Possible values:
+
+            NOT_ALLOWED - The api_name field of an existing widget cannot be
+            updated.
+          enum:
+            - NOT_ALLOWED
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents the details of the error, including the API name and JSON
+            path of the field that caused the violation.
+          properties:
+            api_name:
+              type: string
+              description: >-
+                Represents the API name of the widget field that caused the
+                error.
+              maxLength: 255
+            json_path:
+              type: string
+              description: >-
+                Represents the JSON path to the api_name field in the request
+                body that triggered the error.
+              maxLength: 255
+        message:
+          type: string
+          description: >-
+            Represents the error message describing why the request was
+            rejected.
+
+            Possible values:
+
+            api_name update is not allowed - The api_name field of a widget
+            cannot be modified after it has been created.
+          enum:
+            - api_name update is not allowed
+        status:
+          type: string
+          description: >-
+            Represents the status of the response.
+
+            Possible values:
+
+            error - The request failed because the api_name field of an existing
+            widget cannot be updated.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: API Name Update Not Allowed Error
+      x-zs-$id: ApiNameUpdateNotAllowedError
+    WidgetOperationResult:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the outcome of a widget operation, including the status,
+        status code, and a message describing the result for the affected
+        widget.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the status code indicating the outcome of the widget
+            operation.
+          maxLength: 255
+        details:
+          $ref: '#/components/schemas/WidgetReferenceDetails'
+        message:
+          type: string
+          description: >-
+            Represents the message describing the result of the widget
+            operation.
+          maxLength: 255
+        status:
+          type: string
+          description: >-
+            Represents the status of the widget operation, indicating whether it
+            succeeded or failed.
+          maxLength: 255
+      title: Widget Operation Result
+    WidgetProcessingServiceError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when an internal dependent
+        service fails while processing a widget request in Zoho CRM.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code identifying the type of processing
+            failure.
+
+            Possible values:
+
+            CANNOT_PROCESS - The widget request could not be processed due to an
+            internal dependent service failure.
+          enum:
+            - CANNOT_PROCESS
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents an object containing additional details about the
+            internal service failure.
+          properties: {}
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the internal service
+            failure.
+
+            Possible values:
+
+            internal error - Indicates that an internal dependent service failed
+            while processing the widget request.
+          enum:
+            - internal error
+        status:
+          type: string
+          description: >-
+            Represents the status of the response when an internal dependent
+            service failure occurs.
+
+            Possible values:
+
+            error - Indicates that the request failed due to an internal service
+            processing error.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Widget Processing Service Error
+      x-zs-$id: WidgetProcessingServiceError
+    WidgetModificationResponse:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the response returned after a widget update operation,
+        containing per-item operation results including the status code,
+        message, and details for the affected widget.
+      properties:
+        widgets:
+          type: array
+          description: >-
+            Represents the list of widget operation results returned after the
+            update. Each item in the array contains the status code, message,
+            and details referencing the affected widget.
+          items:
+            $ref: '#/components/schemas/WidgetOperationResult'
+          maxItems: 1
+      title: Widget Modification Response
+      x-zs-$id: WidgetModificationResponse
+    InvalidWidgetTypeRequestError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when the type field in the
+        request body contains an unsupported value. Contains the error code,
+        message, status, and validation details identifying the invalid field
+        and its supported values.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code identifying the type of validation
+            failure.
+
+            Possible values:
+
+            INVALID_DATA - The value provided for the type field is not
+            supported.
+          enum:
+            - INVALID_DATA
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents the validation details associated with the error,
+            including the field API name, JSON path, and the list of supported
+            values for the type field.
+          properties:
+            api_name:
+              type: string
+              description: >-
+                Represents the API name of the field for which the invalid value
+                was supplied.
+              maxLength: 255
+            json_path:
+              type: string
+              description: >-
+                Represents the JSON path to the field in the request body that
+                contains the unsupported value.
+              maxLength: 1000
+            supported_values:
+              type: array
+              description: >-
+                Represents the list of valid values accepted for the type field
+                in the request body.
+              items:
+                type: string
+                description: >-
+                  Represents a valid widget type value accepted by the type
+                  field in the request body.
+                maxLength: 255
+              maxItems: 25
+          required:
+            - api_name
+            - json_path
+            - supported_values
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the validation failure.
+
+            Possible values:
+
+            the given value is invalid - The value supplied for the type field
+            is not a recognized widget type.
+
+            invalid data - The request body contains data that does not meet the
+            required format or constraints.
+          enum:
+            - the given value is invalid
+            - invalid data
+        status:
+          type: string
+          description: >-
+            Represents the status of the response.
+
+            Possible values:
+
+            error - Indicates that the request failed due to an invalid widget
+            type value.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Invalid Widget Type Request Error
+      x-zs-$id: InvalidWidgetTypeRequestError
+    CreatorReference:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents a lightweight user reference for the user who created the
+        widget, including the unique identifier and display name.
+      properties:
+        name:
+          type: string
+          description: Represents the display name of the user who created the widget.
+          maxLength: 255
+        id:
+          type: string
+          description: Represents the unique identifier of the user who created the widget.
+          format: int64
+          pattern: ^[0-9]+$
+          minLength: 1
+          maxLength: 19
+      required:
+        - id
+        - name
+      title: Creator Reference
+    WidgetCodeDownloadVersionError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when the version parameter
+        supplied in the widget code download request is invalid.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code indicating why the version parameter for
+            the code download request was rejected.
+
+            Possible values:
+
+            INVALID_DATA - The version parameter supplied in the request
+            contains invalid data.
+          enum:
+            - INVALID_DATA
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents an object containing additional validation information
+            about the invalid version parameter.
+          properties:
+            param_name:
+              type: string
+              description: >-
+                Represents the name of the parameter that failed validation and
+                caused the version error.
+              maxLength: 255
+          required:
+            - param_name
+        message:
+          type: string
+          description: >-
+            Represents the error message describing why the version parameter
+            was rejected.
+
+            Possible values:
+
+            invalid version passed - The version value supplied in the request
+            is not recognized or supported.
+          enum:
+            - invalid version passed
+        status:
+          type: string
+          description: >-
+            Represents the status of the response, indicating that an error
+            occurred.
+
+            Possible values:
+
+            error - The request failed due to an invalid version parameter.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Widget Code Download Version Error
+      x-zs-$id: WidgetCodeDownloadVersionError
+    WidgetSummary:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents a widget returned by list or detail requests, including
+        identifiers, name, type, source, hosting configuration, creation and
+        modification metadata, state, and compatibility flags.
+      properties:
+        created_time:
+          type: string
+          format: date-time
+          description: Represents the date and time at which the widget was created.
+        hosting:
+          $ref: '#/components/schemas/WidgetHostingDetails'
+        description:
+          type: string
+          description: >-
+            Represents the text description of the widget, providing additional
+            context about its purpose.
+          maxLength: 250
+        source:
+          type: string
+          description: >-
+            Represents the origin of the widget, indicating whether it was
+            created natively within CRM or via an extension.
+
+            Possible values:
+
+            crm - The widget was created natively within Zoho CRM.
+
+            extension - The widget was created through a CRM extension.
+          enum:
+            - crm
+            - extension
+        type:
+          type: string
+          description: Represents the type of the widget.
+          maxLength: 50
+        created_by:
+          $ref: '#/components/schemas/CreatorReference'
+        modified_time:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: >-
+            Represents the date and time at which the widget was last modified.
+            Returns null if the widget has not been modified since creation.
+        api_name:
+          type: string
+          description: >-
+            Represents the unique API name of the widget, used to identify and
+            reference the widget programmatically.
+          maxLength: 50
+          x-zs-$id: WidgetApiName
+        associated:
+          type: boolean
+          description: >-
+            Indicates whether the widget is associated with another CRM
+            component, such as an extension.
+
+            Possible values:
+
+            true - The widget is associated with one or more CRM components.
+
+            false - The widget is not associated with any CRM component.
+        name:
+          type: string
+          description: Represents the display name of the widget.
+          maxLength: 30
+        modified_by:
+          $ref: '#/components/schemas/NullableModifierReference'
+        mobile_compatible:
+          type: boolean
+          description: >-
+            Indicates whether the widget is compatible with the Zoho CRM mobile
+            application.
+
+            Possible values:
+
+            true - The widget supports mobile devices.
+
+            false - The widget does not support mobile devices.
+        state:
+          type: string
+          description: >-
+            Represents the current state of the widget, indicating whether it is
+            active or inactive.
+          maxLength: 255
+        id:
+          type: string
+          description: Represents the unique identifier of the widget.
+          format: int64
+          x-zs-$id: WidgetId
+          pattern: ^[0-9]+$
+          minLength: 1
+          maxLength: 19
+      required:
+        - api_name
+        - associated
+        - created_by
+        - created_time
+        - description
+        - hosting
+        - id
+        - mobile_compatible
+        - modified_by
+        - modified_time
+        - name
+        - source
+        - state
+        - type
+      title: Widget Summary
+    WidgetHostingMutableAlt:
+      type: object
+      additionalProperties: false
+      allOf:
+        - description: >-
+            Represents the base hosting configuration properties shared across
+            widget hosting schema variants, including the hosting type and URL.
+          if:
+            description: Conditional schema when type is external
+            additionalProperties: false
+            type: object
+            properties:
+              type:
+                const: external
+                description: Conditional schema when type is external
+          then:
+            description: 'Schema requiring fields: url'
+            additionalProperties: false
+            type: object
+            properties:
+              url:
+                description: 'Required field: url'
+            required:
+              - url
+        - description: >-
+            Represents the extended hosting configuration properties specific to
+            the alternate mutable schema, including the index path and file name
+            for uploaded widget packages.
+          if:
+            description: Conditional schema when type is zoho
+            additionalProperties: false
+            type: object
+            properties:
+              type:
+                const: zoho
+                description: Conditional schema when type is zoho
+          then:
+            description: 'Schema requiring fields: index'
+            additionalProperties: false
+            type: object
+            properties:
+              index:
+                description: 'Required field: index'
+            required:
+              - index
+      description: >-
+        Represents the writable hosting configuration for a widget, used in
+        update operations. Contains properties that define where the widget
+        resources are hosted, including the hosting type, base URL, index path,
+        and uploaded file name.
+      properties:
+        index:
+          type:
+            - string
+            - 'null'
+          description: >-
+            Represents the relative path of the initial page that loads when the
+            widget is opened.
+          maxLength: 250
+          pattern: >-
+            ^\/(?:(?:[A-Za-z0-9._\-]+|\{\{[A-Za-z][A-Za-z0-9_]*\}\})(?:\/(?:[A-Za-z0-9._\-]+|\{\{[A-Za-z][A-Za-z0-9_]*\}\}))*)?\/?(?:\?(?:[A-Za-z0-9_\-]+|\{\{[A-Za-z][A-Za-z0-9_]*\}\})=(?:[A-Za-z0-9_\-]+|\{\{[A-Za-z][A-Za-z0-9_]*\}\})(?:&(?:[A-Za-z0-9_\-]+|\{\{[A-Za-z][A-Za-z0-9_]*\}\})=(?:[A-Za-z0-9_\-]+|\{\{[A-Za-z][A-Za-z0-9_]*\}\}))*)?$
+        type:
+          type: string
+          description: >-
+            Represents the hosting location of the widget resources.
+
+            Possible values:
+
+            zoho - The widget is hosted on Zoho's infrastructure using an
+            uploaded code package.
+
+            external - The widget is hosted on an external server via a secure
+            HTTPS URL.
+          enum:
+            - zoho
+            - external
+        file_name:
+          type:
+            - string
+            - 'null'
+          description: Represents the file name of the uploaded widget code package.
+          maxLength: 100
+        url:
+          type: 'null'
+          description: >-
+            Represents the base URL where the widget is hosted. The URL must use
+            the HTTPS scheme, and Zoho CRM loads the widget using this URL
+            combined with the start URL.
+
+
+            Must be a secure HTTPS URL.
+
+
+            CRM loads the widget using this URL and start URL.
+      required:
+        - type
+      title: Widget Hosting Mutable (Alt)
+    WidgetListResponse:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the successful response to a list widgets request. Contains
+        an array of widget objects with full configuration details, including
+        identifiers, name, type, source, hosting configuration, creation and
+        modification metadata, state, and compatibility flags.
+      properties:
+        widgets:
+          type: array
+          description: >-
+            Represents the list of widget objects returned for the query. Each
+            item in the array contains the full configuration details of a
+            widget, including identifiers, name, type, source, hosting
+            configuration, creation and modification metadata, state, and
+            compatibility flags.
+          items:
+            $ref: '#/components/schemas/WidgetSummary'
+          maxItems: 200
+      required:
+        - widgets
+      title: Widget List Response
+      x-zs-$id: WidgetListResponse
+    WidgetDetailResponse:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the successful response for a single widget retrieved by its
+        ID or API name. Contains the full details and configuration of the
+        requested widget.
+      properties:
+        widgets:
+          type: array
+          description: >-
+            Represents the list of widget objects returned in the response.
+            Contains one widget object with the full details and configuration
+            of the requested widget.
+          items:
+            $ref: '#/components/schemas/WidgetSummary'
+          maxItems: 1
+      required:
+        - widgets
+      title: Widget Detail Response
+      x-zs-$id: WidgetDetailResponse
+    WidgetMutateBatchPayload:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the request body for widget update operations, containing an
+        array of widget configuration objects to be updated.
+      properties:
+        widgets:
+          type: array
+          description: >-
+            Specify the array of widget configuration objects to update. The
+            array must contain one object.
+          items:
+            $ref: '#/components/schemas/WidgetEditableConfigAlt'
+          maxItems: 1
+      required:
+        - widgets
+      title: Widget Mutate Batch Payload
+    WidgetDeletionNotAllowedError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents an error response returned when a widget cannot be deleted
+        because it is associated with one or more other CRM components.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code indicating the deletion is not allowed.
+
+            Possible values:
+
+            NOT_ALLOWED - The widget cannot be deleted because it is associated
+            with one or more other components.
+          enum:
+            - NOT_ALLOWED
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents the error details returned when the deletion request is
+            blocked, including context about the associated component.
+          properties:
+            resource_path_index:
+              type: integer
+              format: int32
+              description: >-
+                Represents the index of the resource path in the request that
+                corresponds to the widget blocked from deletion.
+          required:
+            - resource_path_index
+        message:
+          type: string
+          description: >-
+            Represents the error message describing why the deletion was not
+            allowed.
+
+            Possible values:
+
+            the widget is been associated with one or more component(s) - The
+            widget is currently linked to one or more CRM components and cannot
+            be deleted.
+          enum:
+            - the widget is been associated with one or more component(s)
+        status:
+          type: string
+          description: >-
+            Represents the status of the delete operation response.
+
+            Possible values:
+
+            error - Indicates the delete request failed because the widget is
+            associated with one or more other components.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Widget Deletion Not Allowed Error
+      x-zs-$id: WidgetDeletionNotAllowedError
+    InvalidWidgetIdentifierError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when the provided widget ID or
+        api_name does not match any existing widget in the Zoho CRM
+        organization.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code indicating the type of failure.
+
+            Possible values:
+
+            INVALID_DATA - The provided widget ID or api_name does not match any
+            existing widget.
+          enum:
+            - INVALID_DATA
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents an object containing additional details about the
+            validation failure.
+          properties:
+            resource_path_index:
+              type: integer
+              format: int32
+              description: >-
+                Represents the index position in the request path that
+                references the invalid widget identifier.
+          required:
+            - resource_path_index
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the nature of the failure.
+
+            Possible values:
+
+            the id or api_name given seems to be invalid - The provided widget
+            ID or api_name does not match any existing widget.
+          enum:
+            - the id or api_name given seems to be invalid
+        status:
+          type: string
+          description: >-
+            Represents the status of the API response for this error.
+
+            Possible values:
+
+            error - Indicates that the request failed due to an invalid widget
+            identifier.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Invalid Widget Identifier Error
+      x-zs-$id: InvalidWidgetIdentifierError
+    MobileCompatibilityMismatchError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when the mobile_compatible value
+        is not valid for the selected widget type.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code identifying the type of dependency
+            mismatch.
+
+            Possible values:
+
+            DEPENDENT_MISMATCH - The mobile_compatible value is not valid for
+            the selected widget type.
+          enum:
+            - DEPENDENT_MISMATCH
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents the validation details identifying the field for which
+            the mobile compatibility value is incompatible with the selected
+            widget type.
+          properties:
+            dependee:
+              type: object
+              additionalProperties: false
+              description: >-
+                Represents the dependent field whose value conflicts with the
+                mobile compatibility setting of the selected widget type.
+              properties:
+                api_name:
+                  type: string
+                  description: >-
+                    Represents the API name of the dependent field that
+                    conflicts with the mobile compatibility setting.
+                  maxLength: 255
+                json_path:
+                  type: string
+                  description: >-
+                    Represents the JSON path to the dependent field that
+                    conflicts with the mobile compatibility setting.
+                  maxLength: 1000
+              required:
+                - api_name
+                - json_path
+            api_name:
+              type: string
+              description: >-
+                Represents the API name of the field for which the mobile
+                compatibility mismatch error occurred.
+              maxLength: 255
+            json_path:
+              type: string
+              description: >-
+                Represents the JSON path to the field for which the mobile
+                compatibility mismatch error occurred.
+              maxLength: 1000
+          required:
+            - api_name
+            - dependee
+            - json_path
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the mobile compatibility
+            mismatch.
+
+            Possible values:
+
+            dependent field is not matching - The value provided for the
+            dependent field is not compatible with the selected widget type.
+          enum:
+            - dependent field is not matching
+        status:
+          type: string
+          description: >-
+            Represents the status of the API response for this error.
+
+            Possible values:
+
+            error - Indicates that the request failed due to a mobile
+            compatibility mismatch.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Mobile Compatibility Mismatch Error
+      x-zs-$id: MobileCompatibilityMismatchError
+    WidgetFeatureNotEnabledError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when attempting to create or
+        update a widget with a type whose feature is not yet enabled in the
+        organization.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code returned when a widget feature is not
+            enabled in the organization.
+
+            Possible values:
+
+            INVALID_DATA - The request references a widget type whose feature is
+            not yet enabled in the organization.
+          enum:
+            - INVALID_DATA
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents an object containing additional details about the
+            validation error, including the API name and JSON path of the field
+            that caused the error.
+          properties:
+            api_name:
+              type: string
+              description: >-
+                Represents the API name of the widget field that triggered the
+                feature-not-enabled error.
+              maxLength: 255
+            json_path:
+              type: string
+              description: >-
+                Represents the JSON path to the field in the request payload
+                that triggered the feature-not-enabled error.
+              maxLength: 1000
+          required:
+            - api_name
+            - json_path
+        message:
+          type: string
+          description: >-
+            Represents the error message describing why the request failed.
+
+            Possible values:
+
+            feature is not enabled yet for the type - The widget type specified
+            in the request references a feature that is not yet enabled in the
+            organization.
+          enum:
+            - feature is not enabled yet for the type
+        status:
+          type: string
+          description: >-
+            Represents the status of the API response.
+
+            Possible values:
+
+            error - Indicates that the request failed because the widget feature
+            is not enabled in the organization.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Widget Feature Not Enabled Error
+      x-zs-$id: WidgetFeatureNotEnabledError
+    FeatureNotAvailableError:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the error response returned when an attempt is made to use
+        the widgets feature in a Zoho CRM edition that does not support it.
+      properties:
+        code:
+          type: string
+          description: >-
+            Represents the error code indicating the feature is not available in
+            the current edition.
+
+            Possible values:
+
+            FEATURE_NOT_AVAILABLE - The requested feature is not supported in
+            the current Zoho CRM edition.
+          enum:
+            - FEATURE_NOT_AVAILABLE
+        details:
+          type: object
+          additionalProperties: false
+          description: >-
+            Represents the additional details associated with the error. This
+            object is empty for this error type.
+          properties: {}
+        message:
+          type: string
+          description: >-
+            Represents the error message describing the reason the feature is
+            unavailable.
+
+            Possible values:
+
+            your edition doesn't support this feature - Indicates that the
+            current Zoho CRM edition does not include the widgets feature.
+          enum:
+            - your edition doesn't support this feature
+        status:
+          type: string
+          description: >-
+            Represents the status of the response.
+
+            Possible values:
+
+            error - Indicates the request failed because the feature is not
+            available in the current edition.
+          enum:
+            - error
+      required:
+        - code
+        - details
+        - message
+        - status
+      title: Feature Not Available Error
+      x-zs-$id: FeatureNotAvailableError
+    WidgetEditableConfigAlt:
+      type: object
+      additionalProperties: false
+      description: >-
+        Represents the editable configuration properties of a widget used in
+        update operations, including its name, API name, description, hosting
+        details, type, state, and mobile compatibility.
+      properties:
+        api_name:
+          type:
+            - string
+            - 'null'
+          description: Represents the unique API identifier for the widget.
+          maxLength: 23
+          pattern: ^(?!.*__)(?!_)(?!.*_$)[a-zA-Z][a-zA-Z0-9_]*$
+        hosting:
+          $ref: '#/components/schemas/WidgetHostingMutableAlt'
+          description: Contains configuration related to widget hosting.
+        name:
+          type:
+            - string
+            - 'null'
+          description: Represents the display name of the widget.
+          maxLength: 30
+          pattern: ^([^!-,/:\-@\[\-^`{-~]+)$
+        description:
+          type:
+            - string
+            - 'null'
+          description: Represents a short description explaining the purpose of the widget.
+          maxLength: 250
+        mobile_compatible:
+          type:
+            - boolean
+            - 'null'
+          description: |-
+            Indicates whether the widget supports mobile devices.
+            Possible values:
+            true - The widget is compatible with mobile devices.
+            false - The widget is not compatible with mobile devices.
+        state:
+          type:
+            - string
+            - 'null'
+          description: |-
+            Represents the status of the widget.
+            Possible values:
+            active - The widget is active and available for use.
+            inactive - The widget is inactive and not available for use.
+          enum:
+            - active
+            - inactive
+        type:
+          type:
+            - string
+            - 'null'
+          description: >-
+            Represents the type and placement of the widget within the CRM
+            interface.
+          maxLength: 6
+      title: Widget Editable Configuration (Alt)
+  parameters:
+    ParamQueryState:
+      name: state
+      in: query
+      description: Specify the widget state to filter the response.
+      required: false
+      schema:
+        type: string
+        enum:
+          - active
+          - inactive
+      example: active
+    ParamQueryVersion:
+      name: version
+      in: query
+      description: >-
+        Specify the specific version of the widget source code package to
+        download.
+      required: false
+      schema:
+        type: string
+        maxLength: 3
+      example: '100'
+    ParamPathWidgetIdentifier:
+      name: widgetIdentifier
+      in: path
+      description: >-
+        Specify the unique identifier of the widget. This can be either the
+        widget's numeric ID or its API name.
+      required: true
+      schema:
+        type: string
+        example: '{widgetIdentifier}'
+        maxLength: 255
+    ParamQuerySource:
+      name: source
+      in: query
+      description: Specify the widget source to filter the response.
+      required: false
+      schema:
+        type: string
+        maxLength: 10
+      example: crm
+    ParamQueryType:
+      name: type
+      in: query
+      description: Specify the widget type to filter the response.
+      required: false
+      schema:
+        type: string
+        maxLength: 30
+      example: example-value
+    ParamQueryIds:
+      name: ids
+      in: query
+      description: >-
+        Specify the IDs of the widgets to delete. Accepts comma-separated
+        values.
+      required: true
+      schema:
+        type: string
+        format: int64
+        pattern: ^[0-9]+$
+        minLength: 1
+        maxLength: 19
+      example: 12345234567,1234567890
+  securitySchemes:
+    OAuth2:
+      type: oauth2
+      description: OAuth2 authentication for API access
+      flows:
+        authorizationCode:
+          authorizationUrl: https://accounts.zoho.com/oauth/v2/auth
+          tokenUrl: https://accounts.zoho.com/oauth/v2/token
+          refreshUrl: https://accounts.zoho.com/oauth/v2/token
+          scopes:
+            ZohoCRM.settings.widgets.CREATE: Grants permission to create widgets in Zoho CRM settings.
+            ZohoCRM.settings.widgets.DELETE: Grants permission to delete widgets from Zoho CRM settings.
+            ZohoCRM.settings.widgets.UPDATE: >-
+              Grants permission to update widget properties in Zoho CRM
+              settings.
+            ZohoCRM.settings.widgets.READ: >-
+              Grants permission to retrieve widget configuration and metadata
+              from Zoho CRM settings.
