@@ -1,0 +1,24 @@
+# Widgets
+
+- [OpenAPI specification](crm_widgets.yaml)
+- [Get Widgets](operations/getWidgets/operation.md)
+  - To retrieve the list of widgets configured in your Zoho CRM organization, including metadata and configuration details for each widget.
+  - [Examples](operations/getWidgets/examples/)
+- [Create a Widget](operations/postWidgets/operation.md)
+  - To create a new widget configuration in your Zoho CRM organization. The widget can be registered under a specific source, hosting mode, and widget type.
+  - [Examples](operations/postWidgets/examples/)
+- [Delete Widgets](operations/deleteWidgets/operation.md)
+  - To delete one or more widgets from your Zoho CRM organization in a single request.
+  - [Examples](operations/deleteWidgets/examples/)
+- [Get a Specific Widget](operations/getWidgetsSingleton/operation.md)
+  - To retrieve the complete configuration details of a specific widget in your Zoho CRM organization, identified by its unique API name or ID.
+  - [Examples](operations/getWidgetsSingleton/examples/)
+- [Update Widget Configuration](operations/putWidgets/operation.md)
+  - To update the configuration of an existing widget in your Zoho CRM organization, identified by its API name or system-generated ID. Editable properties include the widget name, description, hosting details, and mobile compatibility settings.
+  - [Examples](operations/putWidgets/examples/)
+- [Delete a Widget by Identifier](operations/deleteWidgetsByIdentifier/operation.md)
+  - To delete a specific widget identified by its unique API name or ID in your Zoho CRM organization.
+  - [Examples](operations/deleteWidgetsByIdentifier/examples/)
+- [Download Widget Code](operations/getCode/operation.md)
+  - To download the code package for a widget in your Zoho CRM organization, identified by its widget ID or API name.
+  - [Examples](operations/getCode/examples/)
