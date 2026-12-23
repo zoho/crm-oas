@@ -3,7 +3,7 @@
 > To delete one or more automation functions from your Zoho CRM organization.
 
 **Parameters:**
-- `ids` (query, string/int64, required): Specify the unique IDs of the records for which you want to perform the operation. Accepts comma-separated values.
+- `ids` (query, string/int64, required) [maxLen=19, minLen=1, pattern=^[0-9]+$]: Specify the unique IDs of the records for which you want to perform the operation. Accepts comma-separated values.
 
 **Schemas:**
 `AutomationFunctionActionResult`:
@@ -20,7 +20,7 @@
   - `status` (string) **REQ** [enum=['error']] — Represents the status of the response. Possible values: **error** - Indicates that the request resulted in an error.
 `AutomationFunctionOperationDetails`:
   > Operation details for a processed automation function, including the resulting resource identifier.
-  - `id` (string/int64) **REQ** — The unique identifier of the automation function that was processed.
+  - `id` (string/int64) **REQ** [maxLen=19, minLen=1, pattern=^[0-9]+$] — The unique identifier of the automation function that was processed.
 
 **Responses:**
 

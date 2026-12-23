@@ -3,7 +3,7 @@
 > To retrieve the details of a specific automation function in your Zoho CRM organization.
 
 **Parameters:**
-- `functionId` (path, string/int64, required) [maxLen=255]: Specify the unique ID of the function for which you want to perform the operation.
+- `functionId` (path, string/int64, required) [maxLen=255, minLen=1, pattern=^[0-9]+$]: Specify the unique ID of the function for which you want to perform the operation.
 
 **Schemas:**
 `AutomationFunctionModuleInfo`:
@@ -12,7 +12,7 @@
   - `plural_label` (string) [maxLen=255] — Represents the plural display label of the module.
   - `api_name` (string) **REQ** [maxLen=255] — Represents the API name of the module associated with the automation function.
   - `moduleName` (string) [maxLen=255] — Represents the internal name of the module.
-  - `id` (string/int64) **REQ** — The unique identifier of the module associated with the automation function.
+  - `id` (string/int64) **REQ** [maxLen=19, minLen=1, pattern=^[0-9]+$] — The unique identifier of the module associated with the automation function.
 
 **Responses:**
 
@@ -56,7 +56,7 @@
       - `created_by` (object `CreatedByUserReference`) **REQ** — A minimal reference to the user who created the automation function, including the user ID and display name.
         schema: `CreatedByUserReference`
         - `name` (string) **REQ** [maxLen=255] — Represents the display name of the user who created the automation function.
-        - `id` (string/int64) **REQ** — Represents the unique identifier of the user who created the automation function.
+        - `id` (string/int64) **REQ** [maxLen=19, minLen=1, pattern=^[0-9]+$] — Represents the unique identifier of the user who created the automation function.
       - `feature_type` (string) **REQ** [maxLen=22, enum=[13 values]] — The feature type classification of the automation function. Possible values: 
 * **workflow**  
 * **approval_process**
@@ -80,12 +80,12 @@
       - `function` (object `AutomationFunctionReference`) **REQ** — Reference to the underlying function by API name and identifier.
         schema: `AutomationFunctionReference`
         - `api_name` (string) [maxLen=255] — Represents the API name of the automation function.
-        - `id` (string/int64) **REQ** — Represents the unique identifier of the automation function.
+        - `id` (string/int64) **REQ** [maxLen=19, minLen=1, pattern=^[0-9]+$] — Represents the unique identifier of the automation function.
       - `name` (string) **REQ** [maxLen=250] — Represents the display name of the automation function.
       - `modified_by` (object `ModifiedByUserReference`) **REQ** — Represents a reference to the user who last modified a record, including the user's display name and unique ID.
         schema: `ModifiedByUserReference`
         - `name` (string) **REQ** [maxLen=255] — Represents the display name of the user who last modified the record.
-        - `id` (string/int64) **REQ** — Represents the unique ID of the user who last modified the record.
+        - `id` (string/int64) **REQ** [maxLen=19, minLen=1, pattern=^[0-9]+$] — Represents the unique ID of the user who last modified the record.
       - `arguments` (array of object `AutomationFunctionArgument`) [maxItems=50] — Represents the list of arguments configured for the automation function.
         schema: `AutomationFunctionArgument`
         - `name` (string) **REQ** [maxLen=100] — Represents the name of the automation function argument.
@@ -94,7 +94,7 @@
 * **merge_field** - The argument uses a dynamic value merged from a CRM field.
 
         - `value` (string) **REQ** [maxLen=1000] — Represents the value assigned to the automation function argument.
-      - `id` (string/int64) **REQ** — Represents the unique identifier of the automation function.
+      - `id` (string/int64) **REQ** [maxLen=19, minLen=1, pattern=^[0-9]+$] — Represents the unique identifier of the automation function.
   Headers:
     - `X-API-CREDITS-REMAINING` (string)
 
