@@ -5,8 +5,8 @@
 **Schemas:**
 `AutomationFunctionModuleChangeInputV2`:
   > Module of the function (Required)
-  - `api_name` (string) [maxLen=5] — Represents the API name of the module.
-  - `id` (string/int64) [maxLen=18] — Represents the unique ID of the module.
+  - `api_name` (string) [maxLen=255] — Represents the API name of the module.
+  - `id` (string/int64) [maxLen=19, minLen=1, pattern=^[0-9]+$] — Represents the unique ID of the module.
 
 **Request Body** — application/json `AutomationFunctionDefinitionsRequestV2`
 > Request body
@@ -18,7 +18,7 @@
     - `related_module` (object `AutomationFunctionModuleChangeInputV2`) — Related module information if applicable
     - `function` (object `AutomationFunctionLinkInputV2`) **REQ** — function details (Required)
       schema: `AutomationFunctionLinkInputV2`
-      - `id` (string/int64) **REQ** [maxLen=18] — The unique identifier of the custom function to associate with the automation definition.
+      - `id` (string/int64) **REQ** [maxLen=19, minLen=1, pattern=^[0-9]+$] — The unique identifier of the custom function to associate with the automation definition.
     - `name` (string) **REQ** [maxLen=250] — The name of the automation function.
     - `description` (string) [maxLen=5000] — The description of the automation function.
     - `language` (string) **REQ** [maxLen=11, enum=[9 values]] — Represents the programming language of the automation function. Possible values: **deluge** - Deluge scripting language. **python** - Python (legacy). **java** - Java (legacy). **node_js** - Node.js (legacy). **python_3_12** - Python 3.12. **java17** - Java 17. **nodejs_22** - Node.js 22. **nodejs** - Node.js. **golang** - Go programming language.
@@ -41,7 +41,7 @@
       - `code` (string) **REQ** [enum=['SUCCESS']] — The status code indicating the outcome of the automation function action. Possible values: **SUCCESS** - The automation function action was processed successfully.
       - `details` (object `AutomationFunctionOperationDetails`) **REQ** — Operation details for a processed automation function, including the resulting resource identifier.
         schema: `AutomationFunctionOperationDetails`
-        - `id` (string/int64) **REQ** — The unique identifier of the automation function that was processed.
+        - `id` (string/int64) **REQ** [maxLen=19, minLen=1, pattern=^[0-9]+$] — The unique identifier of the automation function that was processed.
       - `message` (string) **REQ** [maxLen=255] — The message describing the result of the operation.
       - `status` (string) **REQ** [enum=['success']] — The overall status of the operation. Possible values: **success** - The operation completed successfully.
   Headers:

@@ -5,8 +5,8 @@
 **Schemas:**
 `AutomationFunctionModuleChangeInputV2`:
   > Module Datas
-  - `api_name` (string) [maxLen=5] — Represents the API name of the module.
-  - `id` (string/int64) [maxLen=18] — Represents the unique ID of the module.
+  - `api_name` (string) [maxLen=255] — Represents the API name of the module.
+  - `id` (string/int64) [maxLen=19, minLen=1, pattern=^[0-9]+$] — Represents the unique ID of the module.
 
 **Request Body** — application/json `AutomationFunctionModificationRequestV2`
 > Request body
@@ -36,7 +36,7 @@
 * **merge_field** - The argument uses a dynamic value merged from a CRM field.
 
       - `value` (string) **REQ** [maxLen=1000] — Represents the value assigned to the automation function argument.
-    - `id` (string/int64) **REQ** [maxLen=18] — Represents the unique identifier of the automation function to update.
+    - `id` (string/int64) **REQ** [maxLen=19, minLen=1, pattern=^[0-9]+$] — Represents the unique identifier of the automation function to update.
     - `module` (object `AutomationFunctionModuleChangeInputV2`) — Module Datas
     - `related_module` (object `AutomationFunctionModuleChangeInputV2`) — Related module information if applicable
 
@@ -50,7 +50,7 @@
       - `code` (string) **REQ** [enum=['SUCCESS']] — The status code indicating the outcome of the automation function action. Possible values: **SUCCESS** - The automation function action was processed successfully.
       - `details` (object `AutomationFunctionOperationDetails`) **REQ** — Operation details for a processed automation function, including the resulting resource identifier.
         schema: `AutomationFunctionOperationDetails`
-        - `id` (string/int64) **REQ** — The unique identifier of the automation function that was processed.
+        - `id` (string/int64) **REQ** [maxLen=19, minLen=1, pattern=^[0-9]+$] — The unique identifier of the automation function that was processed.
       - `message` (string) **REQ** [maxLen=255] — The message describing the result of the operation.
       - `status` (string) **REQ** [enum=['success']] — The overall status of the operation. Possible values: **success** - The operation completed successfully.
   Headers:
