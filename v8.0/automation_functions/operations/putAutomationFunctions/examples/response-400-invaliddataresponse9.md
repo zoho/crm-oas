@@ -8,7 +8,7 @@ Error for Type Field Exceeding Maximum Length
       "message": "Invalid data",
       "details": {
         "api_name": "type",
-        "maximum_length": 6,
+        "maximum_length": 255,
         "json_path": "$.functions[*].arguments[*].type"
       },
       "status": "error"

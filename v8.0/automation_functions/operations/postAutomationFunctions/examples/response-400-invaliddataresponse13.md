@@ -8,7 +8,7 @@ Error for Module api_name Exceeding Maximum Length
       "message": "Invalid data",
       "details": {
         "api_name": "api_name",
-        "maximum_length": 5,
+        "maximum_length": 255,
         "json_path": "$.functions[*].module.api_name"
       },
       "status": "error"
