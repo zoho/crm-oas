@@ -8,7 +8,7 @@ Error for Function Name Exceeding Maximum Length
       "message": "Invalid data",
       "details": {
         "api_name": "name",
-        "maximum_length": 10,
+        "maximum_length": 250,
         "json_path": "$.functions[*].name"
       },
       "status": "error"

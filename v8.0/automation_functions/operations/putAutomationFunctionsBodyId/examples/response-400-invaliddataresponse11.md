@@ -8,7 +8,7 @@ Error for Argument Value Exceeding Maximum Length
       "message": "Invalid data",
       "details": {
         "api_name": "value",
-        "maximum_length": 11,
+        "maximum_length": 1000,
         "json_path": "$.functions[*].arguments[*].value"
       },
       "status": "error"

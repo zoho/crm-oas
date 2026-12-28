@@ -8,7 +8,7 @@ Error for Language Field Exceeding Maximum Length
       "message": "Invalid data",
       "details": {
         "api_name": "language",
-        "maximum_length": 6,
+        "maximum_length": 11,
         "json_path": "$.functions[*].language"
       },
       "status": "error"
